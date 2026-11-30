@@ -73,6 +73,9 @@ body{background:#050b18;color:white;font-family:Arial,sans-serif;height:100vh;di
   </div>
 </main>
 <script>
+// GitHub Pages-la host panna: unga Cloudflare Worker URL-a inga podunga (last-la "/" vendaam)
+const API_BASE = "https://ai-next-level.YOUR-SUBDOMAIN.workers.dev";
+
 const SUPABASE_URL = "https://fjsijzxotlrdwyiucego.supabase.co";
 const SUPABASE_KEY = "sb_publishable_eZ4fbkcQsMU3vt4Rm8dj8Q_kSjMTuJb";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -111,7 +114,7 @@ async function loadHistory() {
     const { data } = await supabaseClient.auth.getSession();
     const token = data.session?.access_token;
     if (!token) return;
-    const r = await fetch("/api/history", { headers: { "Authorization": "Bearer " + token } });
+    const r = await fetch(API_BASE + "/api/history", { headers: { "Authorization": "Bearer " + token } });
     if (!r.ok) return;
     const j = await r.json();
     (j.messages || []).forEach(m => addMessage(m.content, m.role === "user" ? "user" : "assistant"));
@@ -160,7 +163,7 @@ async function sendMessage(text) {
       return;
     }
 
-    const response = await fetch("/api/chat", {
+    const response = await fetch(API_BASE + "/api/chat", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
