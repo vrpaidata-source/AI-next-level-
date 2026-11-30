@@ -411,7 +411,7 @@ addEventListener("resize",fit);
 function draw(t){
   const w=cv.width,h=cv.height;
   open+=(target-open)*.16;act*=.985;
-  const mt=speaking?visTarget(t):0;mouth+=(mt-mouth)*.35;bright+=((awake?1:.55)-bright)*.05;
+  const mt=speaking?(an?lvl():visTarget(t)):0;mouth+=(mt-mouth)*.35;bright+=((awake?1:.55)-bright)*.05;
   if(awake&&t>blinkAt){target=0;setTimeout(()=>{if(awake)target=1;},130);blinkAt=t+2600+Math.random()*3200;}
   // head motion: follow pointer, else idle sway
   if(awake&&t-lastMove>2500){ty=Math.sin(t/2300)*.45;tp=Math.sin(t/3100+1)*.2;}
@@ -464,7 +464,7 @@ function type_old(el,i){
 function wake(){
   if(awake)return;awake=true;target=1;blinkAt=performance.now()+4500;
   stage.classList.add("awake");stxt.textContent="ONLINE";
-  bubble.classList.remove("hint");bubble.textContent="";setTimeout(()=>say(greeting(),true),700);
+  bubble.classList.remove("hint");bubble.textContent="";setTimeout(()=>WELCOME_CLIP?sayClip():say(greeting(),true),700);
 }
 function move(x,y){
   const r=cv.getBoundingClientRect(),k=cv.width/r.width;px=(x-r.left)*k;py=(y-r.top)*k;
@@ -518,7 +518,7 @@ function speak_old(txt){if(muted||!window.speechSynthesis)return;try{speechSynth
 let lipT="",lipS=0,CD=72;
 function pickVoice(){const v=speechSynthesis.getVoices(),F=/(female|zira|heera|veena|kalpana|samantha|susan|hazel|aria|jenny|google हिन्दी)/i,Mm=/(ravi|prabhat|hemant|rishi|david|mark|james|daniel|alex|male|guy|george|\bman\b)/i;
   return v.find(x=>/en-IN|hi-IN|ta-IN/.test(x.lang)&&Mm.test(x.name)&&!F.test(x.name))||v.find(x=>/^en/.test(x.lang)&&Mm.test(x.name)&&!F.test(x.name))||v.find(x=>/en-IN/.test(x.lang)&&!F.test(x.name))||null;}
-function speak(txt){if(muted||!window.speechSynthesis)return;try{speechSynthesis.cancel();
+function speak_bro(txt){if(muted||!window.speechSynthesis)return;try{speechSynthesis.cancel();
   const c=txt.replace(/[^\p{L}\p{N}\s.,!?']/gu," "),u=new SpeechSynthesisUtterance(c),vo=pickVoice();
   if(vo)u.voice=vo;u.lang=vo?vo.lang:"en-IN";u.pitch=.75;u.rate=.92;lipT=c.toLowerCase();CD=70;
   u.onstart=()=>{speaking=true;lipS=performance.now();};
@@ -526,6 +526,27 @@ function speak(txt){if(muted||!window.speechSynthesis)return;try{speechSynthesis
   u.onend=u.onerror=()=>speaking=false;speechSynthesis.speak(u);}catch(e){}}
 function visTarget(t){const c=lipT[Math.floor((t-lipS)/CD)];if(c===undefined)return .1;
   if(" ,.!?".includes(c))return 0;if("mbp".includes(c))return .02;if(c=="a")return 1;if(c=="o")return .75;if(c=="u")return .6;if(c=="e")return .55;if(c=="i")return .4;return .2;}
+const TTS_URL="";// <- Supabase function URL: https://YOUR-PROJECT.supabase.co/functions/v1/tts
+let AC,an=null,buf,aud;
+function lvl(){an.getByteTimeDomainData(buf);let q=0;for(const b of buf){const x=(b-128)/128;q+=x*x;}return Math.min(1,Math.sqrt(q/buf.length)*5);}
+function speak(txt){if(muted)return;if(!TTS_URL)return speak_bro(txt);
+  const c=txt.replace(/[^\p{L}\p{N}\s.,!?']/gu," ").slice(0,400);
+  fetch(TTS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:c})})
+  .then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{
+    if(aud)aud.pause();aud=new Audio(URL.createObjectURL(b));
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const src=AC.createMediaElementSource(aud),a=AC.createAnalyser();a.fftSize=512;buf=new Uint8Array(a.fftSize);
+    src.connect(a);a.connect(AC.destination);an=a;AC.resume();
+    aud.onplay=()=>speaking=true;aud.onended=aud.onerror=()=>{speaking=false;an=null;};aud.play();
+  }).catch(()=>speak_bro(txt));}
+const WELCOME_CLIP="welcome.mp3",WELCOME_TEXT="Welcome VRPAIData! 👋";// edit text to match what welcome.mp3 says
+function playUrl(u,fail){if(aud)aud.pause();aud=new Audio(u);AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const src=AC.createMediaElementSource(aud),a=AC.createAnalyser();a.fftSize=512;buf=new Uint8Array(a.fftSize);
+  src.connect(a);a.connect(AC.destination);an=a;AC.resume();
+  aud.onplay=()=>speaking=true;aud.onended=aud.onerror=()=>{speaking=false;an=null;};aud.play().catch(fail);}
+function sayClip(){clearTimeout(tm);bubble.classList.remove("hint");bubble.textContent=WELCOME_TEXT;
+  const a=document.createElement("a");a.href="chat.html";a.textContent="Chat panna vaanga ↗";bubble.appendChild(document.createElement("br"));bubble.appendChild(a);
+  if(!muted)try{playUrl(WELCOME_CLIP,()=>{});}catch(e){}}
 function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");speak(txt);let i=0;
   (function f(){bubble.textContent=txt.slice(0,i++);
     if(i<=txt.length)tm=setTimeout(f,26);
