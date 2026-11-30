@@ -69,12 +69,12 @@ body{background:#050b18;color:white;font-family:Arial,sans-serif;height:100vh;di
       <input id="userInput" type="text" placeholder="Message VRPAIData AI..." autocomplete="off" maxlength="4000" required>
       <button class="send" id="sendButton" type="submit">➤</button>
     </form>
-    <div class="note">VRPAIData AI · Secure signed-in access</div>
+    <div class="note" id="note">VRPAIData AI · Secure signed-in access</div>
   </div>
 </main>
 <script>
-const SUPABASE_URL = "https://kuqjjkpeqpwfoczhjaui.supabase.co";
-const SUPABASE_KEY = "sb_publishable_vbF6X0SozXJtBqXhzg4Idw_gmPauNRu";
+const SUPABASE_URL = "https://fjsijzxotlrdwyiucego.supabase.co";
+const SUPABASE_KEY = "sb_publishable_eZ4fbkcQsMU3vt4Rm8dj8Q_kSjMTuJb";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const form = document.getElementById("chatForm");
@@ -100,11 +100,30 @@ function addMessage(text, type) {
   messages.scrollTop = messages.scrollHeight;
 }
 
+function showUsage(u) {
+  if (!u) return;
+  document.getElementById("note").textContent =
+    "Tokens today: " + u.used.toLocaleString() + " / " + u.limit.toLocaleString() + " · Memory ON";
+}
+
+async function loadHistory() {
+  try {
+    const { data } = await supabaseClient.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return;
+    const r = await fetch("/api/history", { headers: { "Authorization": "Bearer " + token } });
+    if (!r.ok) return;
+    const j = await r.json();
+    (j.messages || []).forEach(m => addMessage(m.content, m.role === "user" ? "user" : "assistant"));
+    showUsage(j.usage);
+  } catch (e) { console.error(e); }
+}
+
 function showTyping() {
   const typing = document.createElement("div");
   typing.id = "typing";
   typing.className = "typing";
-  typing.textContent = "VRPAIData AI is thinking...";
+  typing.textContent = "VRPAIData AI yosikkuthu... 🧠";
   messages.appendChild(typing);
   messages.scrollTop = messages.scrollHeight;
 }
@@ -161,6 +180,7 @@ async function sendMessage(text) {
     if (!response.ok) throw new Error(data.error || "AI service error");
     if (!data.reply) throw new Error("AI response is empty");
     addMessage(data.reply, "assistant");
+    showUsage(data.usage);
   } catch (error) {
     removeTyping();
     addMessage("Sorry! " + error.message, "assistant");
@@ -192,7 +212,7 @@ logoutButton.addEventListener("click", async () => {
   window.location.replace(loginUrl);
 });
 
-requireSession();
+requireSession().then(ok => { if (ok) loadHistory(); });
 </script>
 </body>
 </html>
