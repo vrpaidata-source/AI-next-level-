@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ai-next-level",
   "main": "worker.js",
+  "workers_dev": true,
   "compatibility_date": "2026-11-24",
   "assets": {
     "directory": ".",
