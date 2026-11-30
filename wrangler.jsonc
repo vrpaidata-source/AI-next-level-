@@ -12,8 +12,9 @@
     "binding": "AI"
   },
   "vars": {
-    "SUPABASE_URL": "https://kuqjjkpeqpwfoczhjaui.supabase.co",
-    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_vbF6X0SozXJtBqXhzg4Idw_gmPauNRu"
+    "SUPABASE_URL": "https://fjsijzxotlrdwyiucego.supabase.co",
+    "DAILY_TOKEN_LIMIT": "60000",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_eZ4fbkcQsMU3vt4Rm8dj8Q_kSjMTuJb"
   },
   "observability": {
     "enabled": true
