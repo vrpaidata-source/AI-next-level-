@@ -516,14 +516,15 @@ function speak_old(txt){if(muted||!window.speechSynthesis)return;try{speechSynth
   const u=new SpeechSynthesisUtterance(txt.replace(/[^\p{L}\p{N}\s.,!?']/gu," "));u.lang="en-IN";u.rate=.95;
   u.onstart=()=>speaking=true;u.onend=u.onerror=()=>speaking=false;speechSynthesis.speak(u);}catch(e){}}
 let lipT="",lipS=0,CD=72;
-function pickVoice(){const v=speechSynthesis.getVoices(),F=/(female|zira|heera|veena|kalpana|samantha|susan|hazel|aria|jenny|google हिन्दी)/i,Mm=/(ravi|prabhat|hemant|rishi|david|mark|james|daniel|alex|male|guy|george|\bman\b)/i;
-  return v.find(x=>/en-IN|hi-IN|ta-IN/.test(x.lang)&&Mm.test(x.name)&&!F.test(x.name))||v.find(x=>/^en/.test(x.lang)&&Mm.test(x.name)&&!F.test(x.name))||v.find(x=>/en-IN/.test(x.lang)&&!F.test(x.name))||null;}
+function pickVoice(){
+ const v=speechSynthesis.getVoices();
+ return v.find(x=>/^ta(-|_)?IN/i.test(x.lang)) || v.find(x=>/^ta/i.test(x.lang)) || v.find(x=>/Tamil/i.test(x.name)) || null;
+}
 function speak_bro(txt){if(muted||!window.speechSynthesis)return;try{speechSynthesis.cancel();
-  const c=txt.replace(/[^\p{L}\p{N}\s.,!?']/gu," "),u=new SpeechSynthesisUtterance(c),vo=pickVoice();
-  if(vo)u.voice=vo;u.lang=vo?vo.lang:"en-IN";u.pitch=.75;u.rate=.92;lipT=c.toLowerCase();CD=70;
-  u.onstart=()=>{speaking=true;lipS=performance.now();};
-  u.onboundary=e=>{lipS=performance.now()-e.charIndex*CD;};
-  u.onend=u.onerror=()=>speaking=false;speechSynthesis.speak(u);}catch(e){}}
+ const c=txt.replace(/[^\p{L}\p{N}\s.,!?']/gu," "),u=new SpeechSynthesisUtterance(c),vo=pickVoice();
+ if(vo)u.voice=vo;u.lang=vo?vo.lang:"ta-IN";u.pitch=.85;u.rate=.88;lipT=c.toLowerCase();CD=70;
+ u.onstart=()=>{speaking=true;lipS=performance.now();};u.onboundary=e=>{lipS=performance.now()-e.charIndex*CD;};
+ u.onend=u.onerror=()=>speaking=false;speechSynthesis.speak(u);}catch(e){}}
 function visTarget(t){const c=lipT[Math.floor((t-lipS)/CD)];if(c===undefined)return .1;
   if(" ,.!?".includes(c))return 0;if("mbp".includes(c))return .02;if(c=="a")return 1;if(c=="o")return .75;if(c=="u")return .6;if(c=="e")return .55;if(c=="i")return .4;return .2;}
 const TTS_URL="";// <- Supabase function URL: https://YOUR-PROJECT.supabase.co/functions/v1/tts
@@ -556,9 +557,10 @@ document.getElementById("ask").addEventListener("submit",e=>{e.preventDefault();
   act=1;stxt.textContent="THINKING";setTimeout(()=>{stxt.textContent="ONLINE";say(think(q));},450);});
 document.getElementById("snd").onclick=e=>{muted=!muted;e.target.textContent=muted?"🔇":"🔊";if(muted){try{speechSynthesis.cancel();}catch(x){}speaking=false;}};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById("mic");
-if(SR){const r=new SR();r.lang="en-IN";r.onresult=e=>{qi.value=e.results[0][0].transcript;document.getElementById("ask").requestSubmit();};
+if(SR){const r=new SR();r.lang="ta-IN";r.onresult=e=>{qi.value=e.results[0][0].transcript;document.getElementById("ask").requestSubmit();};
   r.onend=()=>mic.classList.remove("on");mic.onclick=()=>{wake();mic.classList.add("on");try{r.start();}catch(x){}};}else mic.style.display="none";
 paintHud();
+ if(window.speechSynthesis){speechSynthesis.onvoiceschanged=()=>pickVoice();}
 })();
 </script>
 </body>
