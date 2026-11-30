@@ -317,6 +317,19 @@ footer {
 .ask input:focus{border-color:#35baff;box-shadow:0 0 14px rgba(0,190,255,.35)}
 .ask button{width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:16px;background:linear-gradient(90deg,#087cff,#00c8ff)}
 .ask button.on{animation:pulse 1s infinite;background:#ff4d6d}
+
+html,body{height:100%;overflow:hidden}
+header{position:static;padding:10px 5%}
+header nav{display:none}.logo{font-size:19px}.header-btn{padding:8px 15px}
+.hero{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:calc(100dvh - 54px);min-height:0!important;padding:4px 5% 10px!important;text-align:center}
+.hero-text{display:contents}
+.hero h1{order:0;font-size:clamp(20px,3.6dvh,30px);line-height:1.15}
+.face-wrap{order:1;max-width:440px;width:100%}
+.hero-text .buttons{order:2;justify-content:center;gap:10px}
+.primary-btn,.secondary-btn{padding:11px 20px;font-size:13px}
+#face{width:min(100%,33dvh)}
+.bubble{min-height:0;max-height:14dvh;overflow:auto;padding:9px 14px;font-size:14px;margin-top:8px}
+.hud{margin-top:8px;gap:10px;font-size:9px}.ask{margin-top:8px}.ask input{padding:10px 14px}.ask button{width:38px;height:38px}
 </style>
 </head>
 
@@ -331,29 +344,25 @@ footer {
     <a href="#about">About</a>
   </nav>
 
-  <a href="#features" class="header-btn">Explore AI ↗</a>
+  <a href="discover.html" class="header-btn">Explore AI ↗</a>
 </header>
 
 <main>
 
 <section class="hero">
   <div class="hero-text">
-  <div class="tag">✦ NEXT GENERATION ARTIFICIAL INTELLIGENCE</div>
+  
 
   <h1>
     Welcome to the<br>
     Future of <span class="gradient">AI.</span>
   </h1>
 
-  <p>
-    Experience a new generation of artificial intelligence.
-    Discover smarter possibilities, explore creative ideas,
-    and unlock the power of AI with VRPAIData.
-  </p>
+  
 
   <div class="buttons">
     <a href="chat.html" class="primary-btn">Start Chatting ↗</a>
-    <a href="#about" class="secondary-btn">Discover More</a>
+    <a href="discover.html" class="secondary-btn">Discover More</a>
   </div>
   </div>
   <div class="face-wrap" id="stage">
@@ -366,55 +375,9 @@ footer {
   </div>
 </section>
 
-<section class="section" id="features">
-  <h2>Explore <span class="gradient">AI Power</span></h2>
-  <p>Powerful possibilities. One intelligent platform.</p>
-
-  <div class="cards">
-
-    <div class="card">
-      <div class="icon">✦</div>
-      <h3>AI Assistant</h3>
-      <p>Discover intelligent conversations and AI-powered assistance.</p>
-    </div>
-
-    <div class="card">
-      <div class="icon">✧</div>
-      <h3>AI Creativity</h3>
-      <p>Explore new creative possibilities with artificial intelligence.</p>
-    </div>
-
-    <div class="card">
-      <div class="icon">⚡</div>
-      <h3>Smart Experience</h3>
-      <p>A modern and simple experience designed for your digital world.</p>
-    </div>
-
-    <div class="card">
-      <div class="icon">◈</div>
-      <h3>Future Technology</h3>
-      <p>Step into the future with next-generation AI technology.</p>
-    </div>
-
-  </div>
-</section>
-
-<section class="cta" id="about">
-  <h2>Something <span class="gradient">Amazing</span> is Coming.</h2>
-  <p>
-    We are building the next generation VRPAIData AI platform.
-    Your AI journey starts here.
-  </p>
-  <a href="#features" class="primary-btn">Explore VRPAIData AI</a>
-</section>
-
 </main>
 
-<footer>
-  © 2026 VRPAIData AI. All Rights Reserved.
-  <br><br>
-  Built for the Future ✦
-</footer>
+
 
 <script>
 (function(){
@@ -448,7 +411,7 @@ addEventListener("resize",fit);
 function draw(t){
   const w=cv.width,h=cv.height;
   open+=(target-open)*.16;act*=.985;
-  const mt=speaking?.25+.75*Math.abs(Math.sin(t/95))*(.6+.4*Math.sin(t/37)):0;mouth+=(mt-mouth)*.35;bright+=((awake?1:.55)-bright)*.05;
+  const mt=speaking?visTarget(t):0;mouth+=(mt-mouth)*.35;bright+=((awake?1:.55)-bright)*.05;
   if(awake&&t>blinkAt){target=0;setTimeout(()=>{if(awake)target=1;},130);blinkAt=t+2600+Math.random()*3200;}
   // head motion: follow pointer, else idle sway
   if(awake&&t-lastMove>2500){ty=Math.sin(t/2300)*.45;tp=Math.sin(t/3100+1)*.2;}
@@ -549,9 +512,20 @@ function think(q){const L=q.toLowerCase().trim();let m;
   if(/^[\d\s+\-*/().%]+$/.test(q)&&/\d/.test(q)){try{return "= "+Function("return("+q+")")();}catch(e){}}
   const f=recall(q);if(f){mood="FOCUSED";paintHud();return f.v;}
   pending=q;mood="CURIOUS";paintHud();return "Idhu ennakku theriyala 🤔 Sariyaana badhil ennannu sollunga - naan kathukkuren, marakka maaten.";}
-function speak(txt){if(muted||!window.speechSynthesis)return;try{speechSynthesis.cancel();
+function speak_old(txt){if(muted||!window.speechSynthesis)return;try{speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(txt.replace(/[^\p{L}\p{N}\s.,!?']/gu," "));u.lang="en-IN";u.rate=.95;
   u.onstart=()=>speaking=true;u.onend=u.onerror=()=>speaking=false;speechSynthesis.speak(u);}catch(e){}}
+let lipT="",lipS=0,CD=72;
+function pickVoice(){const v=speechSynthesis.getVoices(),F=/(female|zira|heera|veena|kalpana|samantha|susan|hazel|aria|jenny|google हिन्दी)/i,Mm=/(ravi|prabhat|hemant|rishi|david|mark|james|daniel|alex|male|guy|george|\bman\b)/i;
+  return v.find(x=>/en-IN|hi-IN|ta-IN/.test(x.lang)&&Mm.test(x.name)&&!F.test(x.name))||v.find(x=>/^en/.test(x.lang)&&Mm.test(x.name)&&!F.test(x.name))||v.find(x=>/en-IN/.test(x.lang)&&!F.test(x.name))||null;}
+function speak(txt){if(muted||!window.speechSynthesis)return;try{speechSynthesis.cancel();
+  const c=txt.replace(/[^\p{L}\p{N}\s.,!?']/gu," "),u=new SpeechSynthesisUtterance(c),vo=pickVoice();
+  if(vo)u.voice=vo;u.lang=vo?vo.lang:"en-IN";u.pitch=.75;u.rate=.92;lipT=c.toLowerCase();CD=70;
+  u.onstart=()=>{speaking=true;lipS=performance.now();};
+  u.onboundary=e=>{lipS=performance.now()-e.charIndex*CD;};
+  u.onend=u.onerror=()=>speaking=false;speechSynthesis.speak(u);}catch(e){}}
+function visTarget(t){const c=lipT[Math.floor((t-lipS)/CD)];if(c===undefined)return .1;
+  if(" ,.!?".includes(c))return 0;if("mbp".includes(c))return .02;if(c=="a")return 1;if(c=="o")return .75;if(c=="u")return .6;if(c=="e")return .55;if(c=="i")return .4;return .2;}
 function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");speak(txt);let i=0;
   (function f(){bubble.textContent=txt.slice(0,i++);
     if(i<=txt.length)tm=setTimeout(f,26);
