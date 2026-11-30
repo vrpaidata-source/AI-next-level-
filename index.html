@@ -309,6 +309,14 @@ footer {
 @media(max-width:900px){.hero{grid-template-columns:1fr;text-align:center;padding:30px 5% 60px;min-height:0}
 .face-wrap{order:-1;max-width:400px}.hero-text .buttons{justify-content:center}.hero-text p{margin-left:auto;margin-right:auto}}
 
+
+.hud{position:relative;z-index:2;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:12px;font:600 10px/1 monospace;letter-spacing:.14em;color:#7fb6d9}
+.hud b{color:#2dffa8;font-weight:700}
+.ask{position:relative;z-index:2;display:flex;gap:8px;margin-top:12px;width:100%;max-width:440px}
+.ask input{flex:1;min-width:0;padding:12px 16px;border-radius:30px;border:1px solid rgba(0,190,255,.35);background:rgba(5,20,45,.7);color:#dff4ff;font-size:15px;outline:none}
+.ask input:focus{border-color:#35baff;box-shadow:0 0 14px rgba(0,190,255,.35)}
+.ask button{width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:16px;background:linear-gradient(90deg,#087cff,#00c8ff)}
+.ask button.on{animation:pulse 1s infinite;background:#ff4d6d}
 </style>
 </head>
 
@@ -353,6 +361,8 @@ footer {
     <div class="scan"></div>
     <div class="status"><i></i><span id="stxt">STANDBY</span></div>
     <div class="bubble hint" id="bubble">👆 Screen-a touch pannunga / mouse asaichunga</div>
+    <div class="hud" id="hud"></div>
+    <form class="ask" id="ask"><button type="button" id="mic" title="Voice">🎙</button><input id="q" placeholder="Pesunga... (learn: X = Y)" autocomplete="off"><button type="button" id="snd" title="Voice on/off">🔊</button><button>➤</button></form>
   </div>
 </section>
 
@@ -414,7 +424,9 @@ const EYES=[{x:.382,y:.470},{x:.677,y:.459}],EW=.085,EH=.034;
 const cv=document.getElementById("face"),ctx=cv.getContext("2d"),bubble=document.getElementById("bubble"),
  stage=document.getElementById("stage"),stxt=document.getElementById("stxt");
 let dots=[],cell=1,awake=false,open=0,target=0,bright=.55,blinkAt=0,px=-999,py=-999;
-let yaw=0,pitch=0,ty=0,tp=0,lastMove=0;
+let yaw=0,pitch=0,ty=0,tp=0,lastMove=0,mouth=0,speaking=false,act=0,mood="CALM";
+const MO={x:.53,y:.705},MW=.11,MH=.045;
+const nodes=Array.from({length:24},(_,i)=>({a:i/24*6.283,r:.37+Math.random()*.1,s:(Math.random()-.5)*.0004}));
 const parts=Array.from({length:46},()=>({x:Math.random()*CW,y:Math.random()*CH,s:.15+Math.random()*.5,r:.2+Math.random()*.5}));
 
 function fit(){const d=Math.min(window.devicePixelRatio||1,2),w=cv.clientWidth;cv.width=w*d;cv.height=w*CH/CW*d;cell=cv.width/CW;}
@@ -426,7 +438,8 @@ const img=new Image();img.onload=()=>{
     let eye=-1,dy=0;
     EYES.forEach((e,i)=>{const nx=(x/W-e.x)/EW,ny=(y/H-e.y)/EH;if(nx*nx+ny*ny<=1){eye=i;dy=ny;}});
     const ex=(x/W-.5)/.44,ey=(y/H-.5)/.55,z=Math.max(0,1-(ex*ex+ey*ey)*.85)+v*.25;
-    dots.push({x,y,v,eye,dy,z});
+    const mx=(x/W-MO.x)/MW,my=(y/H-MO.y)/MH,mo=mx*mx+my*my<=1?1:-1;
+    dots.push({x,y,v,eye,dy,z,mo,mx,my});
   }
   fit();requestAnimationFrame(draw);
 };img.src=SRC;
@@ -434,7 +447,8 @@ addEventListener("resize",fit);
 
 function draw(t){
   const w=cv.width,h=cv.height;
-  open+=(target-open)*.16;bright+=((awake?1:.55)-bright)*.05;
+  open+=(target-open)*.16;act*=.985;
+  const mt=speaking?.25+.75*Math.abs(Math.sin(t/95))*(.6+.4*Math.sin(t/37)):0;mouth+=(mt-mouth)*.35;bright+=((awake?1:.55)-bright)*.05;
   if(awake&&t>blinkAt){target=0;setTimeout(()=>{if(awake)target=1;},130);blinkAt=t+2600+Math.random()*3200;}
   // head motion: follow pointer, else idle sway
   if(awake&&t-lastMove>2500){ty=Math.sin(t/2300)*.45;tp=Math.sin(t/3100+1)*.2;}
@@ -446,6 +460,13 @@ function draw(t){
   ctx.save();ctx.translate(cx0,cy0);ctx.strokeStyle="rgba(84,213,255,"+(awake?.35:.12)+")";ctx.lineWidth=1.2;
   ctx.rotate(t/6000);ctx.beginPath();ctx.arc(0,0,w*.47,0,2.2);ctx.stroke();
   ctx.rotate(-t/3000);ctx.beginPath();ctx.arc(0,0,w*.43,3,5.2);ctx.stroke();ctx.restore();
+  // core mind: neural network around the head
+  ctx.save();ctx.translate(cx0,cy0);
+  const NP=nodes.map(n=>{n.a+=n.s*16;return[Math.cos(n.a)*w*n.r*1.05,Math.sin(n.a)*w*n.r*1.12];});
+  ctx.lineWidth=1;ctx.strokeStyle="rgba(110,210,255,"+((awake?.1:.04)+act*.4)+")";ctx.beginPath();
+  for(let i=0;i<NP.length;i++)for(let j=i+1;j<NP.length;j++){if(Math.hypot(NP[i][0]-NP[j][0],NP[i][1]-NP[j][1])<w*.3){ctx.moveTo(NP[i][0],NP[i][1]);ctx.lineTo(NP[j][0],NP[j][1]);}}
+  ctx.stroke();ctx.fillStyle="rgba(160,230,255,"+((awake?.7:.3)+act*.3)+")";ctx.beginPath();
+  for(const q of NP){ctx.moveTo(q[0]+w*.006*(1+act),q[1]);ctx.arc(q[0],q[1],w*.006*(1+act),0,6.283);}ctx.fill();ctx.restore();
   // particles
   ctx.fillStyle="rgba(120,200,255,.55)";ctx.beginPath();
   for(const p of parts){p.y-=p.s*.06;if(p.y<0){p.y=CH;p.x=Math.random()*CW;}
@@ -460,6 +481,7 @@ function draw(t){
       if(open<.85&&Math.abs(p.dy-.2)<.22)v=.08;
     }
     let cx=(OX+p.x+.5)*cell+yaw*p.z*cell*10,cy=(OY+p.y+.5)*cell+pitch*p.z*cell*7,s=1;
+    if(p.mo>=0){cy+=p.my*mouth*cell*4;if(mouth>.3&&Math.abs(p.mx)<.7&&Math.abs(p.my)<.3)v=.1;}
     if(awake){const dx=cx-px,dy2=cy-py,dist=Math.hypot(dx,dy2);
       if(dist<R*13){const f=1-dist/(R*13);s=1+f;v=Math.min(1,v+f*.4);cx+=dx/(dist||1)*f*cell*1.1;cy+=dy2/(dist||1)*f*cell*1.1;}}
     v*=bright;
@@ -471,7 +493,7 @@ function draw(t){
   requestAnimationFrame(draw);
 }
 
-function type(el,i){
+function type_old(el,i){
   const txt="Welcome VRPAIData! 👋 Naan ungalukku enna udhavanum?";
   if(i<=txt.length){el.textContent=txt.slice(0,i);setTimeout(()=>type(el,i+1),38);}
   else{const a=document.createElement("a");a.href="chat.html";a.textContent="Chat panna vaanga ↗";el.appendChild(document.createElement("br"));el.appendChild(a);}
@@ -479,7 +501,7 @@ function type(el,i){
 function wake(){
   if(awake)return;awake=true;target=1;blinkAt=performance.now()+4500;
   stage.classList.add("awake");stxt.textContent="ONLINE";
-  bubble.classList.remove("hint");bubble.textContent="";setTimeout(()=>type(bubble,0),700);
+  bubble.classList.remove("hint");bubble.textContent="";setTimeout(()=>say(greeting(),true),700);
 }
 function move(x,y){
   const r=cv.getBoundingClientRect(),k=cv.width/r.width;px=(x-r.left)*k;py=(y-r.top)*k;
@@ -489,6 +511,59 @@ function move(x,y){
 ["mousemove","pointerdown","touchstart","keydown","scroll"].forEach(e=>addEventListener(e,ev=>{
   const pt=ev.touches?ev.touches[0]:ev;if(pt&&pt.clientX!=null)move(pt.clientX,pt.clientY);wake();},{passive:true}));
 addEventListener("touchmove",ev=>move(ev.touches[0].clientX,ev.touches[0].clientY),{passive:true});
+
+/* ===== CORE MIND + MEMORY + INFINITE LEARNING (runs in browser, saved on this device) ===== */
+const KEY="vrpaidata_core_v1";let M=null;
+try{M=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+M=M||{name:"",visits:0,facts:[],first:Date.now()};M.visits++;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M));}catch(e){}};
+const STOP=new Set("enna en un oda ku na nu ah is the a an of what who my your me ennaku sollu solluga tell about irukku iruku da pa".split(" "));
+const toks=s=>s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(w=>w&&!STOP.has(w));
+let pending=null,muted=false,tm=0;
+const hud=document.getElementById("hud"),qi=document.getElementById("q");
+function paintHud(){hud.innerHTML="MEMORY <b>"+M.facts.length+"</b> · VISITS <b>"+M.visits+"</b> · MOOD <b>"+mood+"</b> · LEARNING <b>∞</b>";}
+function learn(k,v){const kt=toks(k).join(" ");if(!kt)return false;
+  const f=M.facts.find(x=>toks(x.k).join(" ")===kt);
+  if(f){f.v=v;f.n++;}else{M.facts.push({k:k.trim(),v:v.trim(),n:0,t:Date.now()});
+    if(M.facts.length>5000){M.facts.sort((a,b)=>b.n-a.n||b.t-a.t);M.facts.length=4500;}}
+  save();act=1;mood="HAPPY";paintHud();return true;}
+function recall(q){const qt=toks(q);if(!qt.length)return null;let best=null,bs=0;
+  for(const f of M.facts){const ft=toks(f.k);if(!ft.length)continue;
+    const hit=ft.filter(w=>qt.includes(w)).length,sc=hit/Math.max(ft.length,qt.length)+Math.min(f.n,10)*.01;
+    if(hit&&sc>bs){bs=sc;best=f;}}
+  if(best&&bs>=.4){best.n++;save();return best;}return null;}
+function greeting(){const n=M.name?M.name+", ":"";
+  if(M.visits>1)return "Welcome back "+n+"VRPAIData! 👋 Naan unga "+M.facts.length+" visha-ngala ninaivula vachirukken. Enna udhavanum?";
+  return "Welcome VRPAIData! 👋 Naan ungalukku enna udhavanum? Ennaku kathu kodunga - naan eppavum kathukkitte irupen.";}
+function think(q){const L=q.toLowerCase().trim();let m;
+  if(pending&&!/^(learn|remember|forget|kathuko|marandhidu)/.test(L)&&!/^(hi|hello|vanakkam)/.test(L)){const k=pending;pending=null;learn(k,q);return "Sari, kathukitten ✅ \""+k+"\" = "+q;}
+  if(m=q.match(/(?:en peyar|my name is|call me)\s+([^\s,.!?]+)/i)){M.name=m[1];save();mood="HAPPY";paintHud();return "Nice to meet you "+M.name+"! Unga peyara ninaivula vechukkitten.";}
+  if(m=q.match(/^(?:learn|remember|kathuko|ninaivu vachuko)[:\s]+(.+?)\s*(?:=|->| is | na )\s*(.+)$/i)){return learn(m[1],m[2])?"Kathukitten ✅ "+m[1]+" = "+m[2]:"Enna kathukanum nu puriyala.";}
+  if(m=q.match(/^(?:forget|marandhidu)[:\s]+(.+)$/i)){const kt=toks(m[1]).join(" ");const n=M.facts.length;M.facts=M.facts.filter(f=>toks(f.k).join(" ")!==kt);save();paintHud();return n>M.facts.length?"Marandhuttaen.":"Adhu ennakku theriyave illa.";}
+  if(/^(hi|hello|hey|vanakkam)/.test(L))return (M.name?"Vanakkam "+M.name+"! ":"Vanakkam! ")+"Eppadi irukkinga?";
+  if(/(who are you|nee yaar|neenga yaar|unga peyar)/.test(L))return "Naan VRPAIData AI - ninaivu, kathukkura mind, ellam konda unga AI.";
+  if(/(memory|ninaivu|what do you know|enna theriyum)/.test(L)){if(!M.facts.length)return "Innum onnum kathukala. 'learn: X = Y' nu sollunga.";
+    return "Ennakku "+M.facts.length+" visham theriyum: "+M.facts.slice(-5).map(f=>f.k).join(", ")+(M.name?". Unga peyar "+M.name+".":".");}
+  if(/(time|neram)/.test(L))return "Ippo neram "+new Date().toLocaleTimeString();
+  if(/(date|today|inniku|indru)/.test(L))return "Inniku "+new Date().toLocaleDateString();
+  if(/^[\d\s+\-*/().%]+$/.test(q)&&/\d/.test(q)){try{return "= "+Function("return("+q+")")();}catch(e){}}
+  const f=recall(q);if(f){mood="FOCUSED";paintHud();return f.v;}
+  pending=q;mood="CURIOUS";paintHud();return "Idhu ennakku theriyala 🤔 Sariyaana badhil ennannu sollunga - naan kathukkuren, marakka maaten.";}
+function speak(txt){if(muted||!window.speechSynthesis)return;try{speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt.replace(/[^\p{L}\p{N}\s.,!?']/gu," "));u.lang="en-IN";u.rate=.95;
+  u.onstart=()=>speaking=true;u.onend=u.onerror=()=>speaking=false;speechSynthesis.speak(u);}catch(e){}}
+function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");speak(txt);let i=0;
+  (function f(){bubble.textContent=txt.slice(0,i++);
+    if(i<=txt.length)tm=setTimeout(f,26);
+    else{if(!speechSynthesis||muted)speaking=false;
+      if(link){const a=document.createElement("a");a.href="chat.html";a.textContent="Chat panna vaanga ↗";bubble.appendChild(document.createElement("br"));bubble.appendChild(a);}}})();}
+document.getElementById("ask").addEventListener("submit",e=>{e.preventDefault();const q=qi.value.trim();if(!q)return;qi.value="";wake();
+  act=1;stxt.textContent="THINKING";setTimeout(()=>{stxt.textContent="ONLINE";say(think(q));},450);});
+document.getElementById("snd").onclick=e=>{muted=!muted;e.target.textContent=muted?"🔇":"🔊";if(muted){try{speechSynthesis.cancel();}catch(x){}speaking=false;}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById("mic");
+if(SR){const r=new SR();r.lang="en-IN";r.onresult=e=>{qi.value=e.results[0][0].transcript;document.getElementById("ask").requestSubmit();};
+  r.onend=()=>mic.classList.remove("on");mic.onclick=()=>{wake();mic.classList.add("on");try{r.start();}catch(x){}};}else mic.style.display="none";
+paintHud();
 })();
 </script>
 </body>
