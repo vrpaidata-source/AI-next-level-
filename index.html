@@ -518,16 +518,21 @@ function speak_old(txt){if(muted||!window.speechSynthesis)return;try{speechSynth
 let lipT="",lipS=0,CD=72;
 function pickVoice(){
  const v=speechSynthesis.getVoices();
- return v.find(x=>/^ta(-|_)?IN/i.test(x.lang)) || v.find(x=>/^ta/i.test(x.lang)) || v.find(x=>/Tamil/i.test(x.name)) || null;
+ const male=/valluvar|prabhat|ravi|hemant|rishi|madhur|male|david|mark|daniel|james|guy/i;
+ const female=/female|vani|heera|neerja|kalpana|veena|zira|samantha|susan/i;
+ const ta=v.filter(x=>/^ta/i.test(x.lang)||/Tamil/i.test(x.name));
+ const en=v.filter(x=>/^en(-|_)?IN/i.test(x.lang));
+ const isM=x=>male.test(x.name)&&!female.test(x.name);
+ return ta.find(isM)||en.find(isM)||v.find(x=>/^en/i.test(x.lang)&&isM(x))||ta[0]||en[0]||null;
 }
 function speak_bro(txt){if(muted||!window.speechSynthesis)return;try{speechSynthesis.cancel();
  const c=txt.replace(/[^\p{L}\p{N}\s.,!?']/gu," "),u=new SpeechSynthesisUtterance(c),vo=pickVoice();
- if(vo)u.voice=vo;u.lang=vo?vo.lang:"ta-IN";u.pitch=.85;u.rate=.88;lipT=c.toLowerCase();CD=70;
+ if(vo)u.voice=vo;u.lang=vo?vo.lang:"ta-IN";u.pitch=.8;u.rate=.9;lipT=c.toLowerCase();CD=70;
  u.onstart=()=>{speaking=true;lipS=performance.now();};u.onboundary=e=>{lipS=performance.now()-e.charIndex*CD;};
  u.onend=u.onerror=()=>speaking=false;speechSynthesis.speak(u);}catch(e){}}
 function visTarget(t){const c=lipT[Math.floor((t-lipS)/CD)];if(c===undefined)return .1;
   if(" ,.!?".includes(c))return 0;if("mbp".includes(c))return .02;if(c=="a")return 1;if(c=="o")return .75;if(c=="u")return .6;if(c=="e")return .55;if(c=="i")return .4;return .2;}
-const TTS_URL="";// <- Supabase function URL: https://YOUR-PROJECT.supabase.co/functions/v1/tts
+const TTS_URL="https://ai-next-level.vrpaidatacenter.workers.dev/api/tts";// <- Supabase function URL: https://YOUR-PROJECT.supabase.co/functions/v1/tts
 let AC,an=null,buf,aud;
 function lvl(){an.getByteTimeDomainData(buf);let q=0;for(const b of buf){const x=(b-128)/128;q+=x*x;}return Math.min(1,Math.sqrt(q/buf.length)*5);}
 function speak(txt){if(muted)return;if(!TTS_URL)return speak_bro(txt);

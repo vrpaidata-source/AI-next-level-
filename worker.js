@@ -239,6 +239,26 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/tts") {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+      try {
+        if (!env.AI) throw new Error("Workers AI binding is missing");
+        const body = await request.json();
+        const text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 300);
+        if (!text) return json({ error: "No text" }, 400);
+        // Free male voice via Workers AI (Deepgram Aura). Male speakers: orion, arcas, angus, perseus, zeus
+        const audio = await env.AI.run(
+          "@cf/deepgram/aura-1",
+          { text, speaker: "orion", encoding: "mp3" },
+          { returnRawResponse: true }
+        );
+        return new Response(audio.body, { headers: { ...CORS, "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
+      } catch (e) {
+        console.error("TTS failed:", e);
+        return json({ error: "TTS unavailable" }, 502);
+      }
+    }
+
     return env.ASSETS.fetch(request);
   }
 };
