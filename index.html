@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VRPAIData AI | Next Generation AI</title>
 <meta name="description" content="Welcome to VRPAIData AI - Your next generation AI platform.">
@@ -371,7 +372,7 @@ header nav{display:none}.logo{font-size:19px}.header-btn{padding:8px 15px}
     <div class="status"><i></i><span id="stxt">STANDBY</span></div>
     <div class="bubble hint" id="bubble">👆 திரையைத் தொடுங்கள் / mouse அசையுங்கள்</div>
     <div class="hud" id="hud"></div>
-    <form class="ask" id="ask"><button type="button" id="mic" title="Voice">🎙</button><input id="q" placeholder="Ask anything — தமிழ் / Thanglish / English" autocomplete="off"><button>➤</button></form>
+    <form class="ask" id="ask"><input id="q" placeholder="Ask anything — தமிழ் / Thanglish / English" autocomplete="off"><button>➤</button></form>
   </div>
 </section>
 
@@ -473,6 +474,31 @@ function draw(t){
   }
   for(let i=0;i<5;i++){const v=(i+.5)/5;ctx.fillStyle="rgb("+(70+185*v|0)+","+(150+105*v|0)+",255)";
     ctx.beginPath();const a=B[i];for(let k=0;k<a.length;k+=3){ctx.moveTo(a[k]+a[k+2],a[k+1]);ctx.arc(a[k],a[k+1],a[k+2],0,6.283);}ctx.fill();}
+  // AI lips: no dark/filled mouth. A fine cyan light-line with tiny code pulses.
+  // The upper/lower light traces move gently; they react only to welcome.mp3.
+  {
+    const mx=(OX+MO.x*W)*cell, my=(OY+MO.y*H)*cell;
+    const pulse=speaking?mouth:(.10+.035*Math.sin(t/520));
+    const span=MW*W*cell*.58, gap=cell*(1.2+pulse*3.2);
+    const shimmer=.38+.28*(.5+.5*Math.sin(t/115));
+    ctx.save();ctx.globalCompositeOperation="lighter";ctx.lineCap="round";
+    // Thin central lip seam — always luminous, never a black patch.
+    ctx.strokeStyle=`rgba(82,220,255,${.32+shimmer*.35})`;ctx.lineWidth=Math.max(1,cell*.72);
+    ctx.shadowColor="rgba(40,190,255,.8)";ctx.shadowBlur=cell*(1.8+pulse*2);
+    ctx.beginPath();ctx.moveTo(mx-span*.62,my);ctx.quadraticCurveTo(mx,my+Math.sin(t/260)*cell*.25,mx+span*.62,my);ctx.stroke();
+    // Small upper/lower scanning code dashes and blinking points.
+    for(let i=0;i<9;i++){
+      const q=i/8, x=mx+(q-.5)*span*1.75;
+      const wave=Math.sin(t/180+i*1.7), drift=Math.sin(t/330+i*2.1)*cell*.65;
+      const alpha=.18+.42*(.5+.5*Math.sin(t/95+i*1.35));
+      const len=cell*(1.1+(i%3)*.55);
+      ctx.strokeStyle=`rgba(95,225,255,${alpha})`;ctx.lineWidth=Math.max(.7,cell*.42);
+      ctx.beginPath();ctx.moveTo(x-len/2,my-gap+drift);ctx.lineTo(x+len/2,my-gap+drift+wave*cell*.22);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x-len/2,my+gap-drift);ctx.lineTo(x+len/2,my+gap-drift-wave*cell*.22);ctx.stroke();
+      if(i%2===0){ctx.fillStyle=`rgba(180,245,255,${alpha+.12})`;ctx.beginPath();ctx.arc(x,my+(i%4===0?-gap:gap)+drift,Math.max(.65,cell*.38),0,6.283);ctx.fill();}
+    }
+    ctx.restore();
+  }
   ctx.restore();
   requestAnimationFrame(draw);
 }
@@ -568,19 +594,25 @@ function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");nod=1;tB
 // OpenAI chat is called through a secure same-origin backend.
  // Never put an OpenAI API key in this browser file.
  async function askOpenAI(question){
-   const response = await fetch("/api/chat", {
+   if(!sb) throw new Error("Supabase client library did not load");
+   const {data:{session},error:sessionError}=await sb.auth.getSession();
+   if(sessionError) throw sessionError;
+   if(!session?.access_token) throw new Error("Please sign in to use AI chat.");
+   chatHistory.push({role:"user",content:question});
+   const response=await fetch(SUPABASE_URL+"/functions/v1/vrpaidata-chat",{
      method:"POST",
-     headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({
-       message:question,
-       instructions:"You are VRPAIData AI. Reply quickly, clearly and naturally. Detect the user's language and reply in the same language: Tamil script, Tamil Thanglish (Tamil written in English letters), or English. The user may mix languages. Keep answers useful and direct. Never generate speech or audio; return text only."
-     })
+     headers:{
+       "Content-Type":"application/json",
+       "apikey":SUPABASE_ANON_KEY,
+       "Authorization":"Bearer "+session.access_token
+     },
+     body:JSON.stringify({messages:chatHistory.slice(-10)})
    });
-   if(!response.ok) throw new Error("Chat service returned "+response.status);
-   const data=await response.json();
-   const answer=data.reply||data.output_text||data.message;
-   if(typeof answer!=="string"||!answer.trim()) throw new Error("Empty AI reply");
-   return answer.trim();
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok) throw new Error(data.error||"Chat service returned "+response.status);
+   if(typeof data.reply!=="string"||!data.reply.trim()) throw new Error("Empty AI reply");
+   chatHistory.push({role:"assistant",content:data.reply.trim()});
+   return data.reply.trim();
  }
  document.getElementById("ask").addEventListener("submit",async e=>{
    e.preventDefault();
@@ -594,7 +626,8 @@ function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");nod=1;tB
    }catch(err){
      console.error("OpenAI chat error:",err);
      stxt.textContent="CHAT OFFLINE";
-     say("AI chat connect ஆகவில்லை. /api/chat backend endpoint மற்றும் OpenAI API key அமைக்கப்பட்டுள்ளதா என்று சரிபார்க்கவும்.");
+     const message=String(err?.message||"AI chat unavailable");
+     say(message.includes("sign in")?"AI chat பயன்படுத்த முதலில் உங்கள் Supabase account-ல் sign in செய்யுங்கள்.":message);
    }
  });
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById("mic");
