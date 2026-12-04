@@ -530,27 +530,25 @@ function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");nod=1;tB
     if(i<g.length)tm=setTimeout(f,12);else{if(link)addLink();setTimeout(()=>{mood="CALM";paintHud();},4000);}})();}
 // OpenAI chat is called through a secure same-origin backend.
  // Never put an OpenAI API key in this browser file.
- async function askOpenAI(question){
-    if(!sb) throw new Error("Supabase client library did not load");
-    const {data:{session},error:sessionError}=await sb.auth.getSession();
-    if(sessionError) throw sessionError;
-    if(!session?.access_token) throw new Error("Please sign in to use AI chat.");
+ async function askOpenAI(question,onDelta){
     chatHistory.push({role:"user",content:question});
     try{
       const response=await fetch(SUPABASE_URL+"/functions/v1/vrpaidata-chat",{
         method:"POST",
-        headers:{
-          "Content-Type":"application/json",
-          "apikey":SUPABASE_ANON_KEY,
-          "Authorization":"Bearer "+session.access_token
-        },
-        body:JSON.stringify({messages:chatHistory.slice(-20)})
+        headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY},
+        body:JSON.stringify({messages:chatHistory.slice(-20),stream:true})
       });
-      const data=await response.json().catch(()=>({}));
-      if(!response.ok) throw new Error(data.error||"Chat service returned "+response.status);
-      if(typeof data.reply!=="string"||!data.reply.trim()) throw new Error("Empty AI reply");
-      chatHistory.push({role:"assistant",content:data.reply.trim()});
-      return data.reply.trim();
+      if(!response.ok){const d=await response.json().catch(()=>({}));throw new Error(d.error||"Chat service returned "+response.status);}
+      let full="";
+      if((response.headers.get("content-type")||"").includes("application/json")){
+        const d=await response.json();full=typeof d.reply==="string"?d.reply:"";if(full)onDelta(full);
+      }else{
+        const rd=response.body.getReader(),dec=new TextDecoder();
+        for(;;){const {done,value}=await rd.read();if(done)break;full+=dec.decode(value,{stream:true});onDelta(full);}
+      }
+      full=full.trim();if(!full)throw new Error("Empty AI reply");
+      chatHistory.push({role:"assistant",content:full});
+      return full;
     }catch(err){chatHistory.pop();throw err;}
   }
   document.getElementById("ask").addEventListener("submit",async e=>{
@@ -560,13 +558,14 @@ function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");nod=1;tB
    stxt.textContent="THINKING";
    bubble.classList.remove("hint");bubble.textContent="Thinking…";
    try{
-     const answer=await askOpenAI(q);
-     stxt.textContent="ONLINE";say(answer);
+     clearTimeout(tm);nod=1;
+      await askOpenAI(q,t=>{stxt.textContent="REPLYING";bubble.textContent=t;bubble.scrollTop=bubble.scrollHeight;});
+      stxt.textContent="ONLINE";setTimeout(()=>{mood="CALM";},4000);
    }catch(err){
      console.error("OpenAI chat error:",err);
      stxt.textContent="CHAT OFFLINE";
      const message=String(err?.message||"AI chat unavailable");
-     say(message.includes("sign in")?"AI chat பயன்படுத்த முதலில் உங்கள் Supabase account-ல் sign in செய்யுங்கள்.":message);
+     say("மன்னிக்கவும், இப்போது பதில் வரவில்லை. மீண்டும் முயற்சி செய்யுங்கள். ("+message+")");
    }
  });
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById("mic");
