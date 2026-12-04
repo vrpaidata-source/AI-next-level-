@@ -331,6 +331,8 @@ header nav{display:none}.logo{font-size:19px}.header-btn{padding:8px 15px}
 #face{width:min(100%,33dvh)}
 .bubble{min-height:0;max-height:14dvh;overflow:auto;padding:9px 14px;font-size:14px;margin-top:8px}
 .hud{margin-top:8px;gap:10px;font-size:9px}.ask{margin-top:8px}.ask input{padding:10px 14px}.ask button{width:38px;height:38px}
+#hud{display:none}
+.bubble{max-height:20dvh}
 </style>
 </head>
 
@@ -372,7 +374,7 @@ header nav{display:none}.logo{font-size:19px}.header-btn{padding:8px 15px}
     <div class="status"><i></i><span id="stxt">STANDBY</span></div>
     <div class="bubble hint" id="bubble">👆 திரையைத் தொடுங்கள் / mouse அசையுங்கள்</div>
     <div class="hud" id="hud"></div>
-    <form class="ask" id="ask"><input id="q" placeholder="Ask anything — தமிழ் / Thanglish / English" autocomplete="off"><button>➤</button></form>
+    <form class="ask" id="ask"><input id="q" placeholder="Ask anything — தமிழ் / Thanglish / English" autocomplete="off"><button type="button" id="mic" title="Voice">🎤</button><button type="submit">➤</button></form>
   </div>
 </section>
 
@@ -426,8 +428,8 @@ function draw(t){
   if(t>blinkAt){blinkUntil=t+120;blinkAt=t+(Math.random()<.2?340:2000+Math.random()*3400);}
   target=t<blinkUntil?0:(awake?1:.92);
   open+=(target-open)*(target<open?.5:.25);act*=.985;
-  // lip sync (welcome.mp3 mattum)
-  const mt=speaking?lip(t):0;mouth+=(mt-mouth)*.45;if(!speaking)shape*=.9;
+  // lip sync neekkapattadhu
+  const mt=0;mouth+=(mt-mouth)*.45;shape*=.9; // lip sync illa: audio mattum
   bright+=((awake?1:.55)-bright)*.05;
   // eye gaze
   if(awake&&t-lastMove<2500){tgx=ty;tgy=tp*.6;}else if(t>gazeAt){tgx=(Math.random()-.5)*1.6;tgy=(Math.random()-.5)*.8;gazeAt=t+1200+Math.random()*2600;}
@@ -503,99 +505,55 @@ function move(x,y){
   const pt=ev.touches?ev.touches[0]:ev;if(pt&&pt.clientX!=null)move(pt.clientX,pt.clientY);wake();},{passive:true}));
 addEventListener("touchmove",ev=>move(ev.touches[0].clientX,ev.touches[0].clientY),{passive:true});
 
-/* ===== CORE MIND + MEMORY + INFINITE LEARNING (runs in browser, saved on this device) ===== */
-const KEY="vrpaidata_core_v1";let M=null;
-try{M=JSON.parse(localStorage.getItem(KEY));}catch(e){}
-M=M||{name:"",visits:0,facts:[],first:Date.now()};M.visits++;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M));}catch(e){}};
-const STOP=new Set("enna en un oda ku na nu ah is the a an of what who my your me ennaku sollu solluga tell about irukku iruku da pa".split(" "));
-const toks=s=>s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu," ").split(/\s+/).filter(w=>w&&!STOP.has(w));
-let pending=null,muted=false,tm=0;
-const hud=document.getElementById("hud"),qi=document.getElementById("q");
-function paintHud(){hud.innerHTML="MEMORY <b>"+M.facts.length+"</b> · VISITS <b>"+M.visits+"</b> · MOOD <b>"+mood+"</b> · LEARNING <b>∞</b>";}
-function learn(k,v){const kt=toks(k).join(" ");if(!kt)return false;
-  const f=M.facts.find(x=>toks(x.k).join(" ")===kt);
-  if(f){f.v=v;f.n++;}else{M.facts.push({k:k.trim(),v:v.trim(),n:0,t:Date.now()});
-    if(M.facts.length>5000){M.facts.sort((a,b)=>b.n-a.n||b.t-a.t);M.facts.length=4500;}}
-  save();act=1;mood="HAPPY";paintHud();return true;}
-function recall(q){const qt=toks(q);if(!qt.length)return null;let best=null,bs=0;
-  for(const f of M.facts){const ft=toks(f.k);if(!ft.length)continue;
-    const hit=ft.filter(w=>qt.includes(w)).length,sc=hit/Math.max(ft.length,qt.length)+Math.min(f.n,10)*.01;
-    if(hit&&sc>bs){bs=sc;best=f;}}
-  if(best&&bs>=.4){best.n++;save();return best;}return null;}
-function greeting(){const n=M.name?M.name+", ":"";
-  if(M.visits>1)return "மீண்டும் வருக "+n+"VRPAIData! 👋 உங்கள் "+M.facts.length+" விஷயங்கள் என் நினைவில் இருக்கின்றன. என்ன உதவி வேண்டும்?";
-  return "வணக்கம் VRPAIData! 👋 நான் உங்களுக்கு என்ன உதவ வேண்டும்? எனக்குக் கற்றுக்கொடுங்கள் - நான் எப்போதும் கற்றுக்கொண்டே இருப்பேன்.";}
-function think(q){const L=q.toLowerCase().trim();let m;
-  if(pending&&!/^(learn|remember|forget|kathuko|marandhidu|கற்றுக்கொள்|மறந்துவிடு)/.test(L)&&!/^(hi|hello|vanakkam|வணக்கம்)/.test(L)){const k=pending;pending=null;learn(k,q);return "சரி, கற்றுக்கொண்டேன் ✅ \""+k+"\" = "+q;}
-  if(m=q.match(/(?:en peyar|my name is|call me|என் பெயர்)\s+([^\s,.!?]+)/i)){M.name=m[1];save();mood="HAPPY";paintHud();return "உங்களைச் சந்தித்ததில் மகிழ்ச்சி "+M.name+"! உங்கள் பெயரை நினைவில் வைத்துக்கொண்டேன்.";}
-  if(m=q.match(/^(?:learn|remember|kathuko|ninaivu vachuko|கற்றுக்கொள்|நினைவில் வை)[:\s]+(.+?)\s*(?:=|->| is | na )\s*(.+)$/i)){return learn(m[1],m[2])?"கற்றுக்கொண்டேன் ✅ "+m[1]+" = "+m[2]:"என்ன கற்றுக்கொள்ள வேண்டும் என்று புரியவில்லை.";}
-  if(m=q.match(/^(?:forget|marandhidu|மறந்துவிடு)[:\s]+(.+)$/i)){const kt=toks(m[1]).join(" ");const n=M.facts.length;M.facts=M.facts.filter(f=>toks(f.k).join(" ")!==kt);save();paintHud();return n>M.facts.length?"மறந்துவிட்டேன்.":"அது எனக்குத் தெரியவே தெரியாது.";}
-  if(/^(hi|hello|hey|vanakkam|வணக்கம்)/.test(L)){mood="HAPPY";paintHud();return (M.name?"வணக்கம் "+M.name+"! ":"வணக்கம்! ")+"எப்படி இருக்கீங்க?";}
-  if(/(who are you|nee yaar|neenga yaar|unga peyar|நீ யார்|நீங்கள் யார்|உன் பெயர்)/.test(L))return "நான் VRPAIData AI - நினைவாற்றலும் கற்றுக்கொள்ளும் மனமும் கொண்ட உங்கள் AI.";
-  if(/(memory|ninaivu|what do you know|enna theriyum|நினைவு|என்ன தெரியும்)/.test(L)){if(!M.facts.length)return "இன்னும் எதுவும் கற்றுக்கொள்ளவில்லை. 'learn: X = Y' என்று சொல்லுங்கள்.";
-    return "எனக்கு "+M.facts.length+" விஷயங்கள் தெரியும்: "+M.facts.slice(-5).map(f=>f.k).join(", ")+(M.name?". உங்கள் பெயர் "+M.name+".":".");}
-  if(/(time|neram|நேரம்)/.test(L))return "இப்போது நேரம் "+new Date().toLocaleTimeString("ta-IN");
-  if(/(date|today|inniku|indru|இன்று|தேதி)/.test(L))return "இன்று "+new Date().toLocaleDateString("ta-IN");
-  if(/^[\d\s+\-*/().%]+$/.test(q)&&/\d/.test(q)){try{return "= "+Function("return("+q+")")();}catch(e){}}
-  const f=recall(q);if(f){mood="FOCUSED";paintHud();return f.v;}
-  pending=q;mood="CURIOUS";paintHud();return "இது எனக்குத் தெரியாது 🤔 சரியான பதிலைச் சொல்லுங்கள் - நான் கற்றுக்கொள்கிறேன், மறக்கமாட்டேன்.";}
-// ===== AUDIO POLICY =====
- // welcome.mp3 is the one-time welcome audio; analyser drives the face mouth
- // in sync with that clip. All AI chat replies are text-only (no TTS).
-const WELCOME_CLIP="welcome.mp3",WELCOME_TEXT="Welcome VRPAIData! 👋";// edit text to match what welcome.mp3 says
-let AC,an=null,tbuf,fbuf,aud,clipDone=false,clipArm=false;
-function setupAudio(a){AC=AC||new(window.AudioContext||window.webkitAudioContext)();
-  const src=AC.createMediaElementSource(a),n=AC.createAnalyser();n.fftSize=512;n.smoothingTimeConstant=.4;
-  tbuf=new Uint8Array(n.fftSize);fbuf=new Uint8Array(n.frequencyBinCount);src.connect(n);n.connect(AC.destination);an=n;AC.resume();}
-function lip(t){
-  if(!an||fake)return Math.max(0,Math.min(1,.38+.32*Math.sin(t/63)*Math.sin(t/151+1)+.2*Math.sin(t/37)));
-  an.getByteFrequencyData(fbuf);an.getByteTimeDomainData(tbuf);
-  let dev=0;for(let i=0;i<tbuf.length;i+=4)dev=Math.max(dev,Math.abs(tbuf[i]-128));
-  if(dev<1&&aud&&!aud.paused&&aud.currentTime>.4){if(++flat>90)fake=true;}else flat=0;
-  const avg=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=fbuf[i];return s/(b-a)/255;};
-  const l=avg(2,10),m=avg(10,30),hi=avg(30,90);
-  shape+=(Math.max(-1,Math.min(1,(hi-l)*3))-shape)*.3;
-  return Math.max(0,Math.min(1,(l*.7+m-.08)*3.2));}
-function playClip(){if(clipDone||muted)return;if(aud){try{aud.pause();}catch(e){}}
-  aud=new Audio(WELCOME_CLIP);fake=false;flat=0;
-  try{setupAudio(aud);}catch(e){an=null;fake=true;}
-  aud.onplay=()=>{speaking=true;clipDone=true;stxt.textContent="SPEAKING";};
-  aud.onended=aud.onerror=()=>{speaking=false;an=null;stxt.textContent="ONLINE";};
-  aud.play().catch(()=>{an=null;speaking=false;if(clipArm)return;clipArm=true;
+/* ===== CHAT (OpenAI) - local memory/learning illa ===== */
+const qi=document.getElementById("q"),hud=document.getElementById("hud");
+let muted=false,tm=0;const chatHistory=[];
+function paintHud(){}
+function greeting(){return "வணக்கம்! நான் VRPAIData AI. உங்களுக்கு என்ன உதவி வேண்டும்?";}
+// ===== AUDIO: face touch panna welcome.mp3 mattum (lip sync illa) =====
+const WELCOME_CLIP="welcome.mp3",WELCOME_TEXT="Welcome VRPAIData! \u{1F44B}";
+let aud=null,busy=false,clipArm=false;
+function playClip(){if(muted||busy)return;busy=true;
+  aud=new Audio(WELCOME_CLIP);
+  aud.onplay=()=>{stxt.textContent="SPEAKING";};
+  aud.onended=aud.onerror=()=>{busy=false;stxt.textContent="ONLINE";};
+  aud.play().catch(()=>{busy=false;if(clipArm)return;clipArm=true;
     const ev=["pointerup","touchend","click","keydown"],retry=()=>{ev.forEach(e=>removeEventListener(e,retry));clipArm=false;playClip();};
     ev.forEach(e=>addEventListener(e,retry,{passive:true}));});}
+cv.addEventListener("pointerup",()=>{if(awake)playClip();});
 function addLink(){const a=document.createElement("a");a.href="chat.html";a.textContent="அரட்டை அடிக்க வாங்க ↗";bubble.appendChild(document.createElement("br"));bubble.appendChild(a);}
 function sayClip(){clearTimeout(tm);bubble.classList.remove("hint");bubble.textContent=WELCOME_TEXT;addLink();nod=1;tBrow=.6;playClip();}
 const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter("ta",{granularity:"grapheme"}):null;
 function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");nod=1;tBrow=mood==="CURIOUS"?.9:.6;
   const g=seg?[...seg.segment(txt)].map(s=>s.segment):Array.from(txt);let i=0;
-  (function f(){i=Math.min(g.length,i+2);bubble.textContent=g.slice(0,i).join("");
+  (function f(){i=Math.min(g.length,i+2);bubble.textContent=g.slice(0,i).join("");bubble.scrollTop=bubble.scrollHeight;
     if(i<g.length)tm=setTimeout(f,12);else{if(link)addLink();setTimeout(()=>{mood="CALM";paintHud();},4000);}})();}
 // OpenAI chat is called through a secure same-origin backend.
  // Never put an OpenAI API key in this browser file.
  async function askOpenAI(question){
-   if(!sb) throw new Error("Supabase client library did not load");
-   const {data:{session},error:sessionError}=await sb.auth.getSession();
-   if(sessionError) throw sessionError;
-   if(!session?.access_token) throw new Error("Please sign in to use AI chat.");
-   chatHistory.push({role:"user",content:question});
-   const response=await fetch(SUPABASE_URL+"/functions/v1/vrpaidata-chat",{
-     method:"POST",
-     headers:{
-       "Content-Type":"application/json",
-       "apikey":SUPABASE_ANON_KEY,
-       "Authorization":"Bearer "+session.access_token
-     },
-     body:JSON.stringify({messages:chatHistory.slice(-10)})
-   });
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok) throw new Error(data.error||"Chat service returned "+response.status);
-   if(typeof data.reply!=="string"||!data.reply.trim()) throw new Error("Empty AI reply");
-   chatHistory.push({role:"assistant",content:data.reply.trim()});
-   return data.reply.trim();
- }
- document.getElementById("ask").addEventListener("submit",async e=>{
+    if(!sb) throw new Error("Supabase client library did not load");
+    const {data:{session},error:sessionError}=await sb.auth.getSession();
+    if(sessionError) throw sessionError;
+    if(!session?.access_token) throw new Error("Please sign in to use AI chat.");
+    chatHistory.push({role:"user",content:question});
+    try{
+      const response=await fetch(SUPABASE_URL+"/functions/v1/vrpaidata-chat",{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "apikey":SUPABASE_ANON_KEY,
+          "Authorization":"Bearer "+session.access_token
+        },
+        body:JSON.stringify({messages:chatHistory.slice(-20)})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(data.error||"Chat service returned "+response.status);
+      if(typeof data.reply!=="string"||!data.reply.trim()) throw new Error("Empty AI reply");
+      chatHistory.push({role:"assistant",content:data.reply.trim()});
+      return data.reply.trim();
+    }catch(err){chatHistory.pop();throw err;}
+  }
+  document.getElementById("ask").addEventListener("submit",async e=>{
    e.preventDefault();
    const q=qi.value.trim();if(!q)return;
    qi.value="";wake();act=1;mood="FOCUSED";paintHud();
@@ -612,8 +570,8 @@ function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");nod=1;tB
    }
  });
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById("mic");
-if(SR){const r=new SR();r.lang="ta-IN";r.onresult=e=>{qi.value=e.results[0][0].transcript;document.getElementById("ask").requestSubmit();};
-  r.onend=()=>mic.classList.remove("on");mic.onclick=()=>{wake();mic.classList.add("on");try{r.start();}catch(x){}};}else mic.style.display="none";
+if(SR&&mic){const r=new SR();r.lang="ta-IN";r.onresult=e=>{qi.value=e.results[0][0].transcript;document.getElementById("ask").requestSubmit();};
+  r.onend=()=>mic.classList.remove("on");mic.onclick=()=>{wake();mic.classList.add("on");try{r.start();}catch(x){}};}else if(mic)mic.style.display="none";
 paintHud();
 
 })();
