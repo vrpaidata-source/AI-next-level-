@@ -40,12 +40,33 @@ h1{font-size:clamp(26px,5vw,40px);margin:9px 0}.gradient{background:linear-gradi
 .composer button:disabled{opacity:.5}
 .note{text-align:center;color:#6f87a1;font-size:10px;margin-top:9px}
 @media(max-width:600px){header{height:58px;padding:0 4%}main{width:92%;margin:18px auto 28px}.agent-grid{grid-template-columns:repeat(2,1fr);gap:8px}.agent{min-height:86px;padding:11px}.messages{height:43vh;min-height:220px}.msg{max-width:96%}}
+
+/* Professional drag-and-drop layout editor */
+.layout-tools{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:15px}
+.layout-tools button{border:1px solid #285577;border-radius:11px;padding:10px 14px;background:#0d2035;color:#dff4ff;font-size:11px;font-weight:700;cursor:pointer}
+.layout-tools .layout-edit-btn{background:linear-gradient(100deg,#087cff,#00bfe9);border-color:transparent;color:white}
+.layout-tools .layout-save-btn{background:linear-gradient(100deg,#087d68,#17b88d);border-color:transparent;color:white}
+.layout-tools button[hidden]{display:none}
+.layout-hint{font-size:10px;color:#7894ae;margin-top:8px;min-height:14px}
+.agent{position:relative;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,opacity .18s ease;min-width:0}
+.agent .drag-grip,.agent .resize-grip{display:none}
+.layout-editing .agent{padding-top:28px;outline:1px dashed #3caee0;outline-offset:2px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.layout-editing .agent:active{cursor:grabbing}
+.layout-editing .agent .drag-grip{display:flex;position:absolute;top:7px;left:9px;align-items:center;gap:4px;color:#77d8ff;font-size:9px;letter-spacing:.08em;pointer-events:none}
+.layout-editing .agent .resize-grip{display:block;position:absolute;right:7px;bottom:7px;width:22px;height:22px;border-radius:7px;border:1px solid #4bbfe9;background:#103b59;cursor:ew-resize;touch-action:none}
+.layout-editing .agent .resize-grip:before{content:"↔";display:grid;place-items:center;height:100%;font-size:14px;color:#aeeaff}
+.agent.dragging{opacity:.35;transform:scale(.97)}
+.agent.drop-target{border-color:#5be1ff;box-shadow:0 0 0 2px #35bfe655,0 0 24px #159dce22}
+.agent.wide{grid-column:span 2}
+@media(min-width:601px){.agent.wide{grid-column:span 2}}
+@media(max-width:600px){.agent.wide{grid-column:span 2}}
+
 </style>
 </head>
 <body>
 <header><div class="logo">VRPAIData <span>AI</span></div><a class="home" href="index.html">← Home</a></header>
 <main>
-  <section class="intro"><div class="eyebrow">AI AGENT COMMAND SPACE</div><h1>Choose your <span class="gradient">AI Agent</span></h1><p>உங்கள் வேலையைத் தேர்ந்தெடுங்கள். கேள்வியைக் கொடுங்கள். VRPAIData AI உதவும்.</p></section>
+  <section class="intro"><div class="eyebrow">AI AGENT COMMAND SPACE</div><h1>Choose your <span class="gradient">AI Agent</span></h1><p>உங்கள் வேலையைத் தேர்ந்தெடுங்கள். கேள்வியைக் கொடுங்கள். VRPAIData AI உதவும்.</p><div class="layout-tools"><button type="button" id="layoutEditBtn" class="layout-edit-btn">✥ Customize Layout</button><button type="button" id="layoutSaveBtn" class="layout-save-btn" hidden>Save Layout</button><button type="button" id="layoutResetBtn" class="layout-reset-btn" hidden>Reset</button></div><div id="layoutHint" class="layout-hint" aria-live="polite">Your workspace, arranged your way.</div></section>
   <section class="agent-grid" aria-label="AI agent modes">
     <button class="agent active" data-agent="assistant"><span class="ico">✦</span><strong>AI Assistant</strong><small>Everyday questions and guidance</small></button>
     <button class="agent" data-agent="research"><span class="ico">⌕</span><strong>Research Agent</strong><small>Research, compare and explain</small></button>
@@ -117,5 +138,116 @@ form.addEventListener("submit",async e=>{
   catch(err){removeTyping();addMessage("மன்னிக்கவும். "+err.message,"ai");}
   finally{send.disabled=false;input.disabled=false;input.focus();}
 });
+</script>
+<script>
+
+// Personal workspace layout editor. Layout is saved only in this browser/device.
+(()=>{
+ const grid=document.querySelector(".agent-grid");
+ const editBtn=document.getElementById("layoutEditBtn");
+ const saveBtn=document.getElementById("layoutSaveBtn");
+ const resetBtn=document.getElementById("layoutResetBtn");
+ const hint=document.getElementById("layoutHint");
+ if(!grid||!editBtn||!saveBtn||!resetBtn)return;
+ const KEY="vrpaidata.agent-layout.v1";
+ let editing=false,dragged=null,resizeState=null;
+ const cards=()=>Array.from(grid.querySelectorAll(".agent"));
+ function addHandles(){
+   cards().forEach(card=>{
+     if(card.querySelector(".drag-grip"))return;
+     const grip=document.createElement("span");grip.className="drag-grip";grip.textContent="⠿ DRAG";
+     const resize=document.createElement("span");resize.className="resize-grip";resize.setAttribute("role","button");resize.setAttribute("aria-label","Resize card");resize.title="Drag to change card width";
+     card.append(grip,resize);
+   });
+ }
+ function snapshot(){return cards().map(c=>({id:c.dataset.agent,wide:c.classList.contains("wide")}));}
+ function applyLayout(layout){
+   if(!Array.isArray(layout))return;
+   const map=new Map(cards().map(c=>[c.dataset.agent,c]));
+   layout.forEach(item=>{const c=map.get(item.id);if(c){grid.appendChild(c);c.classList.toggle("wide",!!item.wide);}});
+ }
+ function setEditing(value){
+   editing=value;document.body.classList.toggle("layout-editing",editing);
+   editBtn.textContent=editing?"✓ Finish Editing":"✥ Customize Layout";
+   saveBtn.hidden=!editing;resetBtn.hidden=!editing;
+   hint.textContent=editing?"Drag cards to reorder. Drag the corner handle to resize. Save when finished.":"Your workspace, arranged your way.";
+   cards().forEach(c=>c.draggable=editing);
+ }
+ function load(){
+   try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)applyLayout(saved);}catch(e){console.warn("Saved layout could not be loaded",e);}
+ }
+ function save(){
+   try{localStorage.setItem(KEY,JSON.stringify(snapshot()));hint.textContent="✓ Layout saved on this device.";}
+   catch(e){hint.textContent="Could not save layout in this browser.";}
+   setEditing(false);
+ }
+ editBtn.addEventListener("click",()=>setEditing(!editing));
+ saveBtn.addEventListener("click",save);
+ resetBtn.addEventListener("click",()=>{
+   try{localStorage.removeItem(KEY);}catch(e){}
+   cards().forEach(c=>c.classList.remove("wide"));
+   const order=["assistant","research","coding","data","business","creative","automation","quality","security"];
+   const map=new Map(cards().map(c=>[c.dataset.agent,c]));
+   order.forEach(id=>{if(map.has(id))grid.appendChild(map.get(id));});
+   hint.textContent="Default layout restored. Tap Save Layout to keep it.";
+ });
+ grid.addEventListener("dragstart",e=>{
+   if(!editing)return;
+   const card=e.target.closest(".agent");if(!card)return;
+   if(e.target.closest(".resize-grip")){e.preventDefault();return;}
+   dragged=card;card.classList.add("dragging");
+   if(e.dataTransfer){e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",card.dataset.agent);}
+ });
+ grid.addEventListener("dragover",e=>{
+   if(!editing||!dragged)return;e.preventDefault();
+   const target=e.target.closest(".agent");
+   cards().forEach(c=>c.classList.remove("drop-target"));
+   if(target&&target!==dragged){target.classList.add("drop-target");}
+ });
+ grid.addEventListener("drop",e=>{
+   if(!editing||!dragged)return;e.preventDefault();
+   const target=e.target.closest(".agent");
+   if(target&&target!==dragged){
+     const r=target.getBoundingClientRect();
+     const after=(e.clientY-r.top)>r.height/2;
+     grid.insertBefore(dragged,after?target.nextSibling:target);
+   }
+   cleanupDrag();
+ });
+ grid.addEventListener("dragend",cleanupDrag);
+ function cleanupDrag(){if(dragged)dragged.classList.remove("dragging");cards().forEach(c=>c.classList.remove("drop-target"));dragged=null;}
+ // Touch-friendly reordering using pointer movement on the drag grip.
+ let touchCard=null;
+ grid.addEventListener("pointerdown",e=>{
+   if(!editing||e.pointerType==="mouse")return;
+   const card=e.target.closest(".agent");if(!card||e.target.closest(".resize-grip"))return;
+   touchCard=card;card.dataset.startX=e.clientX;card.dataset.startY=e.clientY;
+ });
+ grid.addEventListener("pointermove",e=>{
+   if(!editing||!touchCard||e.pointerType==="mouse")return;
+   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".agent");
+   if(target&&target!==touchCard){
+     const r=target.getBoundingClientRect();
+     grid.insertBefore(touchCard,e.clientY>r.top+r.height/2?target.nextSibling:target);
+   }
+ });
+ grid.addEventListener("pointerup",()=>{touchCard=null;});
+ // Resize a card by dragging its corner handle. Width toggles between one and two grid columns.
+ grid.addEventListener("pointerdown",e=>{
+   const handle=e.target.closest(".resize-grip");if(!editing||!handle)return;
+   e.preventDefault();e.stopPropagation();
+   const card=handle.closest(".agent");
+   resizeState={card,startX:e.clientX,wasWide:card.classList.contains("wide")};
+   handle.setPointerCapture?.(e.pointerId);
+ });
+ grid.addEventListener("pointermove",e=>{
+   if(!resizeState)return;
+   const dx=e.clientX-resizeState.startX;
+   if(Math.abs(dx)>22)resizeState.card.classList.toggle("wide",dx>0?!resizeState.wasWide:resizeState.wasWide);
+ });
+ grid.addEventListener("pointerup",()=>{resizeState=null;});
+ addHandles();load();setEditing(false);
+})();
+
 </script>
 </body></html>

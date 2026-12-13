@@ -29,3 +29,11 @@ Important:
 - This package does not modify Supabase tables, existing accounts, Worker, secrets, or user data.
 - Anonymous AI access can be abused and incur usage costs. Before public launch, ensure the vrpaidata-chat Edge Function has server-side rate limits, request-size limits, abuse protection (e.g. CAPTCHA/Turnstile where appropriate), and cost controls. Frontend-only limits are not security.
 - Test the existing vrpaidata-chat Edge Function with guest/anon requests after deployment. If that function enforces a logged-in JWT, no-login responses will require a safe server-side guest endpoint with rate limiting; do not disable authentication on the existing private Worker or expose service-role secrets.
+
+LAYOUT EDITOR
+- In discover.html, tap "Customize Layout" to enable edit mode.
+- Drag AI Agent cards to reorder them (desktop drag/drop; touch drag on mobile).
+- Drag the bottom-right ↔ handle to toggle a card between normal and wide.
+- Tap "Save Layout" to save the arrangement in this browser/device.
+- Tap "Reset" to restore the default card order and sizes.
+- Layout is local to the current browser/device. It is not a shared admin layout and does not modify server data.
