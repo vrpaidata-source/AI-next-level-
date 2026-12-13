@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050b18">
 <title>VRPAIData AI Agent Workspace</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{color-scheme:dark;--bg:#050b18;--panel:#0b1a2e;--line:#1d3d5d;--cyan:#42d5ff;--muted:#8ea7c2}
@@ -64,9 +64,7 @@ h1{font-size:clamp(26px,5vw,40px);margin:9px 0}.gradient{background:linear-gradi
   </section>
 </main>
 <script>
-const SUPABASE_URL="https://kuqjjkpeqpwfoczhjaui.supabase.co";
-const SUPABASE_KEY="sb_publishable_vbF6X0SozXJtBqXhzg4Idw_gmPauNRu";
-const ENDPOINT=SUPABASE_URL+"/functions/v1/vrpaidata-chat";
+const ENDPOINT="/api/chat";
 const form=document.getElementById("chatForm"),input=document.getElementById("userInput"),messages=document.getElementById("messages"),send=document.getElementById("sendButton");
 let selected="assistant",history=[];
 const agentNames={assistant:"✦ AI Assistant",research:"⌕ Research Agent",coding:"⌘ Coding Agent",data:"▥ Data Agent",business:"◈ Business Agent",creative:"✧ Creative Agent",automation:"⚡ Automation Agent",quality:"✓ Quality Agent",security:"⬡ Security Agent"};
@@ -97,18 +95,13 @@ function addMessage(text,role){
 function showTyping(){const x=document.createElement("div");x.id="typing";x.className="typing";x.textContent="VRPAIData AI is working…";messages.append(x);messages.scrollTop=messages.scrollHeight;}
 function removeTyping(){document.getElementById("typing")?.remove();}
 async function askAgent(text){
-  const system={role:"system",content:agentPrompts[selected]+" Reply in the same language as the user (Tamil/Tanglish/English). Be honest about tools: you cannot claim to browse, execute code, change files, deploy, or contact external services unless an available tool actually did it. For tasks requiring external actions, provide the deliverable or exact steps and state the limitation."};
-  const payload=[system,...history.slice(-18),{role:"user",content:text}];
-  const response=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY},body:JSON.stringify({messages:payload,stream:true})});
-  if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.error||"AI service returned "+response.status);}
-  let full="";
-  if((response.headers.get("content-type")||"").includes("application/json")){
-    const data=await response.json();full=typeof data.reply==="string"?data.reply:"";
-  }else{
-    const reader=response.body.getReader(),decoder=new TextDecoder();
-    for(;;){const {done,value}=await reader.read();if(done)break;full+=decoder.decode(value,{stream:true});}
-  }
-  full=full.trim();if(!full)throw new Error("AI response was empty.");return full;
+  const prior=history.slice(-18);
+  const response=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({agent:selected,message:text,history:prior})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"AI service returned "+response.status);
+  const full=typeof data.reply==="string"?data.reply.trim():"";
+  if(!full)throw new Error("AI response was empty.");
+  return full;
 }
 form.addEventListener("submit",async e=>{
   e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;
