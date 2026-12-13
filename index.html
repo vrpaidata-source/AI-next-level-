@@ -378,6 +378,19 @@ body.dk #dock{display:flex}body.dk .hero{height:calc(100dvh - 110px)}
 #cmenu{position:absolute;right:10px;top:58px;background:#16182b;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:6px;display:none;z-index:5}
 #cmenu.open{display:block}#cmenu button{display:block;width:100%;background:none;border:0;color:#eef;padding:10px 16px;text-align:left;font:inherit;font-size:14px;cursor:pointer}
 .lock{text-align:center;color:#ffb454;padding:10px;font-size:13px}
+header nav{display:flex!important;gap:clamp(10px,3vw,28px)}header nav a{font-size:13px;cursor:pointer;padding:6px 0}header nav a.on{color:#35baff;font-weight:700}
+@media(max-width:480px){.logo{font-size:16px!important}header nav{gap:11px!important}header nav a{font-size:12.5px}}
+body.dk .discover-only{display:none}
+#sheet{left:10px;right:10px;bottom:74px;max-width:520px;margin:0 auto;max-height:52dvh;border-radius:22px;padding:8px;border:1px solid rgba(84,213,255,.3);transform:translateY(12px) scale(.98);opacity:0;pointer-events:none;transition:.22s;z-index:55}
+body.so #sheet{transform:none;opacity:1;pointer-events:auto}#dim{background:rgba(0,0,0,.3)}
+#tiles{display:block}#sheet .row{margin-bottom:6px;padding:10px 12px;border-radius:14px}#sheet .ico{width:40px;height:40px;font-size:13px}
+#page{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#050b18;overflow:auto;padding:22px 5% 110px;display:none}#page.open{display:block}
+#page .in{max-width:820px;margin:0 auto}#page h2{font-size:28px;margin-bottom:8px}#page p{color:#9aabc3;line-height:1.7;margin-bottom:18px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.fc{text-align:left;background:linear-gradient(145deg,rgba(19,39,67,.8),rgba(7,17,34,.8));border:1px solid rgba(60,160,255,.18);border-radius:16px;padding:14px;color:#e8f4ff;font:inherit;cursor:pointer;display:flex;gap:12px;align-items:center}
+.fc small{display:block;color:#91a4bd;margin-top:3px}#page ul{margin:0 0 20px 18px;color:#c6d4e8;line-height:1.9}
+#page input,#page textarea{width:100%;margin-bottom:12px;padding:13px 16px;border-radius:14px;border:1px solid rgba(0,190,255,.35);background:rgba(5,20,45,.7);color:#dff4ff;font:inherit;outline:0}
+#page .sub{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,#087cff,#00c8ff);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
 </style>
 </head>
 
@@ -385,6 +398,7 @@ body.dk #dock{display:flex}body.dk .hero{height:calc(100dvh - 110px)}
 
 <header>
   <div class="logo">VRPAIData <span>AI</span></div>
+<nav><a href="#" data-p="home" class="on">Home</a><a href="#" data-p="features">Features</a><a href="#" data-p="about">About</a><a href="#" data-p="contact">Contact</a></nav>
 
 </header>
 
@@ -529,7 +543,7 @@ function type_old(el,i){
   else{const a=document.createElement("a");a.href="chat.html";a.textContent="Chat panna vaanga ↗";el.appendChild(document.createElement("br"));el.appendChild(a);}
 }
 function wake(){
-  if(awake)return;awake=true;target=1;blinkAt=performance.now()+4500;
+  if(awake)return;awake=true;document.body.classList.add("sp");target=1;blinkAt=performance.now()+4500;
   stage.classList.add("awake");stxt.textContent="ONLINE";
   bubble.classList.remove("hint");bubble.textContent="";setTimeout(()=>WELCOME_CLIP?sayClip():say(greeting(),true),300);
 }
@@ -551,7 +565,7 @@ function playClip(){
   if(busy)return;busy=true;
   aud=new Audio(WELCOME_CLIP);
   aud.onplay=()=>{stxt.textContent="SPEAKING";document.body.classList.add("sp");};
-  aud.onended=()=>{busy=false;stxt.textContent="ONLINE";document.body.classList.remove("sp");};aud.onerror=()=>{busy=false;stxt.textContent="ONLINE";document.body.classList.add("sp");setTimeout(()=>document.body.classList.remove("sp"),6000);};
+  aud.onended=()=>{busy=false;stxt.textContent="ONLINE";};aud.onerror=()=>{busy=false;stxt.textContent="ONLINE";};
   aud.play().catch(()=>{busy=false;if(clipArm)return;clipArm=true;
     const ev=["pointerup","touchend","click","keydown"],retry=()=>{ev.forEach(e=>removeEventListener(e,retry));clipArm=false;playClip();};
     ev.forEach(e=>addEventListener(e,retry,{passive:true}));});
@@ -567,9 +581,7 @@ paintHud();
 })();
 </script>
 <div id="dim"></div>
-<section id="sheet" aria-label="AI agents"><div class="grip"></div>
-<div class="sh-h"><button id="sx" aria-label="Close">✕</button><b>AI Agents</b></div>
-<div class="tiles" id="tiles"></div><div id="rows"></div></section>
+<section id="sheet" aria-label="AI agents"><div class="tiles" id="tiles"></div><div id="rows"></div></section>
 <section id="chat" data-th="analyst"><div class="ch"><button class="rb" id="cb" aria-label="Back">‹</button><span class="ico" id="cic"></span><div><b id="cn"></b><small id="cs"></small></div>
 <span class="cx"><button id="cm" aria-label="Menu">⋯</button></span></div>
 <div id="cmenu"><button data-a="clear">Clear chat</button><button data-a="export">Export chat</button><button data-a="voice">Voice reply: off</button><button data-a="agents">Switch agent</button></div>
@@ -649,11 +661,11 @@ Object.assign(A,NEW);
 const K=Object.keys(A);let cur="analyst",hist={},voice=0,busy=0;
 const used=k=>{try{return +localStorage["u_"+k]||0}catch(e){return hist[k+"u"]|0}},setU=(k,v)=>{try{localStorage["u_"+k]=v}catch(e){hist[k+"u"]=v}};
 const fmt0=t=>E(t).replace(/```(\w*)\n?([\s\S]*?)```/g,"<pre>$2</pre>").replace(/\n/g,"<br>").replace(/<pre>([\s\S]*?)<\/pre>/g,(m,c)=>"<pre>"+c.replace(/<br>/g,"\n")+"</pre>");
-function tiles(){$("#tiles").innerHTML=K.map(k=>`<button class="tile" data-k="${k}"><span class="ico">${A[k].ic}</span>${A[k].n}</button>`).join("");
+function tiles(){$("#tiles").innerHTML=K.map(k=>`<button class="row" data-k="${k}"><span class="ico">${A[k].ic}</span><span>${A[k].n}<small>${A[k].d}</small></span><span class="go">›</span></button>`).join("");
 $("#rows").innerHTML=`<div class="row" style="cursor:default"><span class="ico">${LIM}</span><span>Limited service<small>${LIM} messages per agent</small></span></div>`;}
 const fmt=t=>fmt0(t).replace(/\{\{f:(\d+)\}\}/g,(m,i)=>{const f=F[i];return (f.img?`<img src="${f.u}" alt="" style="width:100%;max-width:300px;border-radius:12px;display:block;margin:8px 0">`:"")+`<a download="${f.n}" href="${f.u}" style="color:var(--ac)">Download ${f.n}</a>`});
 const sheet=o=>B.classList.toggle("so",o);
-function open(k,pre){cur=k;const a=A[k];$("#chat").dataset.th=k;const ch=$("#chat");["--ac","--bg","--ff","--r"].forEach((v,i)=>a.t?ch.style.setProperty(v,a.t[i]):ch.style.removeProperty(v));voice=a.voice?1:0;$("[data-a=voice]").textContent="Voice reply: "+(voice?"on":"off");$("#chat").classList.add("open");sheet(0);$("#cic").textContent=a.ic;$("#cn").textContent=a.n;$("#cs").textContent="● trained agent · online";
+function open(k,pre){cur=k;const a=A[k];$("#chat").dataset.th=k;const ch=$("#chat");["--ac","--bg","--ff","--r"].forEach((v,i)=>a.t?ch.style.setProperty(v,a.t[i]):ch.style.removeProperty(v));voice=a.voice?1:0;$("[data-a=voice]").textContent="Voice reply: "+(voice?"on":"off");$("#chat").classList.add("open");sheet(0);pg(null);$("#cic").textContent=a.ic;$("#cn").textContent=a.n;$("#cs").textContent="● trained agent · online";
 $("#chips").innerHTML=a.q.map(q=>`<button>${q}</button>`).join("");const m=$("#msgs");m.innerHTML="";
 (hist[k]=hist[k]||[]).forEach(x=>add(x.r,x.t,1));if(!hist[k].length)bot(`Hi, I am ${a.n}. ${a.d}. Type a question or /help. You have ${LIM-used(k)} messages left.`,0);meter();if(pre)send(pre);}
 function meter(){$("#mt").style.width=used(cur)/LIM*100+"%"}
@@ -675,11 +687,25 @@ await new Promise(r=>setTimeout(r,500));tp.remove();await bot(r);busy=0;}
 function menu(a){$("#cmenu").classList.remove("open");if(a=="clear"){hist[cur]=[];open(cur)}
 if(a=="export"){const b=new Blob([(hist[cur]||[]).map(x=>(x.r=="u"?"You: ":A[cur].n+": ")+x.t).join("\n\n")],{type:"text/plain"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download=cur+"-chat.txt";l.click()}
 if(a=="voice"){voice=!voice;$('[data-a=voice]').textContent="Voice reply: "+(voice?"on":"off")}
-if(a=="agents"){$("#chat").classList.remove("open");sheet(1)}}
+if(a=="agents"){$("#chat").classList.remove("open");B.classList.add("dk");sheet(1)}}
 function route(t){const l=t.toLowerCase();let b="analyst",s=0;K.forEach(k=>A[k].kb.forEach(([ks])=>{const n=ks.filter(w=>l.includes(w)).length;if(n>s){s=n;b=k}}));return b}
 function mic(btn,inp,cb){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return;btn.onclick=()=>{const r=new R();r.lang="ta-IN";btn.classList.add("on");
 r.onresult=e=>{inp.value=e.results[0][0].transcript;cb&&cb()};r.onend=()=>btn.classList.remove("on");r.start()}}
 tiles();
+const CONTACT_EMAIL="your@email.com";
+const PG=document.createElement("section");PG.id="page";document.body.appendChild(PG);
+const PGS={
+features:()=>`<div class="in"><h2>Features</h2><p>Tap any agent to start chatting.</p><div class="fg">${K.map(k=>`<button class="fc" data-k="${k}"><span class="ico">${A[k].ic}</span><span>${A[k].n}<small>${A[k].d}</small></span></button>`).join("")}</div>
+<h2 style="margin-top:28px;font-size:22px">Highlights</h2><ul><li>Animated AI face with a spoken welcome</li><li>${K.length} specialised agents, each with its own style</li><li>Attach CSV, text and image files</li><li>Voice input and voice replies (Tamil supported)</li><li>Quick prompts, chat export, copy and regenerate</li><li>Limited free service: ${LIM} messages per agent</li></ul></div>`,
+about:()=>`<div class="in"><h2>About VRPAIData AI</h2><p>VRPAIData AI is a next generation AI platform built around focused AI agents. Each agent is trained for one job, so answers stay relevant and easy to act on.</p>
+<h2 style="font-size:22px">How the agents work</h2><p>Agents use a curated knowledge base and can be connected to a full AI model through a single hook, so the platform can grow without changing the interface.</p>
+<h2 style="font-size:22px">Our story</h2><p>[YOUR COMPANY STORY, TEAM AND MISSION]</p></div>`,
+contact:()=>`<div class="in"><h2>Contact</h2><p>Send us a message and we will get back to you.</p><form id="cf2"><input name="n" placeholder="Your name" required><input name="e" type="email" placeholder="Your email" required><textarea name="m" rows="5" placeholder="Your message" required></textarea><button class="sub" type="submit">Send message</button></form></div>`};
+function pg(n){document.querySelectorAll("header nav a").forEach(a=>a.classList.toggle("on",a.dataset.p==(n||"home")));
+if(!n||n=="home"){PG.classList.remove("open");return}sheet(0);PG.style.top=document.querySelector("header").offsetHeight+"px";PG.innerHTML=PGS[n]();PG.classList.add("open");PG.scrollTop=0}
+document.querySelector("header nav").onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();pg(a.dataset.p)};
+document.addEventListener("submit",e=>{if(e.target.id!="cf2")return;e.preventDefault();const f=new FormData(e.target);
+location.href="mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent("VRPAIData contact from "+f.get("n"))+"&body="+encodeURIComponent(f.get("m")+"\n\nReply to: "+f.get("e"))});
 let fromDock=0;
 $("#cat").onclick=()=>{fromDock=0;$("#cfile").click()};$("#dat").onclick=()=>{fromDock=1;$("#cfile").click()};
 $("#cfile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
@@ -694,8 +720,8 @@ if(!csv&&!txt)return bot(img?"Image received. Reading images needs a vision mode
 const r=new FileReader();r.onload=()=>{const T=r.result.trim();if(txt)return bot(`Text file: ${T.split(/\n/).length} lines, ${T.split(/\s+/).length} words.\nStart: ${T.slice(0,200)}…`);
 const L=T.split(/\r?\n/).map(l=>l.split(",")),H=L[0],R=L.slice(1);let o=`File: ${f.name}\nRows: ${R.length}, Columns: ${H.length}\nColumns: ${H.join(", ")}\n`;
 H.forEach((h,i)=>{const v=R.map(x=>parseFloat(x[i])).filter(n=>!isNaN(n));if(v.length>R.length*.6){const s=v.reduce((a,b)=>a+b,0);o+=`\n${h}: sum ${+s.toFixed(2)}, avg ${+(s/v.length).toFixed(2)}, min ${Math.min(...v)}, max ${Math.max(...v)}`}});bot(o)};r.readAsText(f)};
-$("#disc").onclick=e=>{e.preventDefault();B.classList.add("dk");sheet(1)};
-$("#dp").onclick=()=>sheet(!B.classList.contains("so"));$("#sx").onclick=$("#dim").onclick=()=>sheet(0);
+$("#disc").onclick=e=>{e.preventDefault();B.classList.add("dk")};
+$("#dp").onclick=()=>sheet(!B.classList.contains("so"));$("#dim").onclick=()=>sheet(0);
 const dsend=()=>{const t=$("#di").value.trim();if(!t)return;$("#di").value="";open(route(t),t)};
 $("#dg").onclick=dsend;$("#di").onkeydown=e=>{if(e.key=="Enter")dsend()};
 document.addEventListener("click",e=>{const k=e.target.closest("[data-k]");if(k)open(k.dataset.k);
