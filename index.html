@@ -334,54 +334,103 @@ header nav{display:none}.logo{font-size:19px}.header-btn{padding:8px 15px}
 #hud{display:none}
 .bubble{max-height:20dvh}
 </style>
+
+<style>
+:root{--workspace-bg:#050d1b;--workspace-panel:#0b192b;--workspace-line:rgba(126,177,222,.16);--workspace-text:#edf6ff;--workspace-muted:#8da5bf;--workspace-cyan:#55d7ff}
+html,body.workspace-page{min-height:100%;margin:0;background:radial-gradient(ellipse at 50% 0%,rgba(22,105,180,.17),transparent 42%),var(--workspace-bg);color:var(--workspace-text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.workspace-header{height:58px;width:min(calc(100% - 28px),560px);margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--workspace-line)}
+.workspace-header .logo{font-size:18px;font-weight:800;letter-spacing:-.4px}.workspace-header .logo span{color:var(--workspace-cyan)}
+.header-status{display:flex;align-items:center;gap:8px;color:#91abc5;font:600 9px ui-monospace,monospace;letter-spacing:.15em}
+.header-status i{width:7px;height:7px;border-radius:50%;background:#42e3ae;box-shadow:0 0 10px #42e3ae}
+.workspace-main{width:min(calc(100% - 28px),560px);margin:0 auto}
+.welcome-stage{display:flex;flex-direction:column;align-items:center;padding:14px 0 8px;text-align:center}
+.face-wrap{width:min(100%,310px);height:240px;margin:0 auto;position:relative;overflow:visible;touch-action:pan-y}
+#face{width:100%;height:100%;display:block}
+.welcome-copy{margin-top:4px}.welcome-copy .eyebrow,.eyebrow{font:650 9px ui-monospace,monospace;letter-spacing:.19em;color:#5abfe9}
+.welcome-copy h1{font-size:clamp(24px,6vw,32px);letter-spacing:-1px;margin:8px 0 5px}
+.welcome-copy h1 .gradient{background:linear-gradient(90deg,#69baff,#5ce3ff);background-clip:text;color:transparent}
+.welcome-copy p{font-size:12px;color:var(--workspace-muted);margin:0}
+.chat-list-panel{margin:22px 0 14px;padding:15px;border:1px solid var(--workspace-line);border-radius:18px;background:linear-gradient(145deg,#0c1d32,#081525);box-shadow:0 18px 55px #0004}
+.chat-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.chat-list-heading h2{font-size:18px;margin:5px 0 0;letter-spacing:-.3px}
+.new-chat-btn{border:1px solid #2879ad77;border-radius:11px;padding:9px 12px;background:linear-gradient(135deg,#123e67,#0d6e9d);color:#effaff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.new-chat-btn span{font-size:17px;vertical-align:-1px;margin-right:4px}
+.chat-list{display:flex;flex-direction:column;gap:7px;max-height:230px;overflow:auto}
+.chat-list-empty{min-height:108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px dashed #29425c;border-radius:13px;color:#819ab4;font-size:11px}
+.chat-list-empty strong{font-size:12px;color:#c9dced}.empty-chat-icon{font-size:21px;color:#65cfff}
+.chat-thread{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px;border:1px solid var(--workspace-line);border-radius:12px;background:#0b1b2e;color:var(--workspace-text);cursor:pointer}
+.chat-thread.active{border-color:#2d9bce;background:#102b44}
+.chat-thread-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#12385b;color:#70d6ff;flex:0 0 auto}
+.chat-thread-copy{min-width:0;flex:1}.chat-thread-title{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-thread-meta{font-size:9px;color:#819ab4;margin-top:4px}
+.chat-thread-arrow{color:#77bce3;font-size:17px}
+.chat-composer{display:flex;align-items:center;gap:7px;margin-top:13px;padding:7px 8px 7px 12px;border:1px solid #2d5b82;border-radius:13px;background:#061323}
+.chat-composer input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#edf6ff;font:13px Inter,system-ui,sans-serif;padding:7px 0}
+.chat-composer input::placeholder{color:#6e87a2}
+.chat-composer button{width:34px;height:34px;border:0;border-radius:10px;background:#102b45;color:#bdeaff;font-size:17px;cursor:pointer}
+.chat-composer button[type=submit]{background:linear-gradient(135deg,#1685ec,#28c5ec);color:white;font-size:20px}
+.composer-footnote{text-align:center;font-size:9px;color:#6f88a3;margin-top:8px}
+.quick-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0 24px}
+.quick-tools button{min-height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--workspace-line);border-radius:12px;background:#0a192a;color:#cde5f8;font-size:10px;cursor:pointer}
+.quick-tools button span{font-size:19px;color:#64cfff}
+.workspace-footer{width:min(calc(100% - 28px),560px);margin:0 auto;padding:15px 0 22px;border-top:1px solid var(--workspace-line);display:flex;flex-direction:column;align-items:center;gap:5px;color:#9bc8e6;font-size:10px;font-weight:700}
+.workspace-footer span{font-size:9px;font-weight:400;color:#6f88a3}
+#bubble{max-width:90%;left:50%;transform:translateX(-50%);z-index:5}
+#hud{display:none!important}
+@media(min-width:700px){.workspace-header,.workspace-main,.workspace-footer{width:min(calc(100% - 28px),560px)}.welcome-stage{padding-top:14px}.face-wrap{height:240px}.quick-tools{gap:7px}}
+@media(max-width:380px){.chat-list-panel{padding:12px}.quick-tools button{font-size:9px}.new-chat-btn{padding:8px 9px}}
+</style>
+
 </head>
 
-<body>
 
-<header>
+<body class="workspace-page">
+<header class="workspace-header">
   <div class="logo">VRPAIData <span>AI</span></div>
-
-  <nav>
-    <a href="#">Home</a>
-    <a href="#features">Features</a>
-    <a href="#about">About</a>
-  </nav>
-
-  <a href="discover.html" class="header-btn">Explore AI ↗</a>
+  <div class="header-status"><i></i><span>AI WORKSPACE</span></div>
 </header>
+<main class="workspace-main">
+  <section class="welcome-stage">
+    <div class="face-wrap" id="stage">
+      <canvas id="face" aria-label="VRPAIData animated dot matrix AI face"></canvas>
+      <div class="scan"></div>
+      <div class="status"><i></i><span id="stxt">STANDBY</span></div>
+      <div class="bubble hint" id="bubble">👆 திரையைத் தொடுங்கள் / mouse அசையுங்கள்</div>
+      <div class="hud" id="hud"></div>
+    </div>
+    <div class="welcome-copy">
+      <div class="eyebrow">YOUR AI WORKSPACE</div>
+      <h1>Welcome to <span class="gradient">VRPAIData</span></h1>
+      <p>Your AI. Beyond answers.</p>
+    </div>
+  </section>
 
-<main>
-
-<section class="hero">
-  <div class="hero-text">
-  
-
-  <h1>
-    Welcome to the<br>
-    Future of <span class="gradient">AI.</span>
-  </h1>
-
-  
-
-  <div class="buttons">
-    <a href="chat.html" class="primary-btn">Start Chatting ↗</a>
-    <a href="discover.html" class="secondary-btn">Discover More</a>
-  </div>
-  </div>
-  <div class="face-wrap" id="stage">
-    <canvas id="face" aria-label="VRPAIData AI face"></canvas>
-    <div class="scan"></div>
-    <div class="status"><i></i><span id="stxt">STANDBY</span></div>
-    <div class="bubble hint" id="bubble">👆 திரையைத் தொடுங்கள் / mouse அசையுங்கள்</div>
-    <div class="hud" id="hud"></div>
-    <form class="ask" id="ask"><input id="q" placeholder="Ask anything — தமிழ் / Thanglish / English" autocomplete="off"><button type="button" id="mic" title="Voice">🎤</button><button type="submit">➤</button></form>
-  </div>
-</section>
-
+  <section class="chat-list-panel" aria-label="Your chats">
+    <div class="chat-list-heading">
+      <div><div class="eyebrow">WORKSPACE</div><h2>Your Chats</h2></div>
+      <button type="button" class="new-chat-btn" id="newChatBtn"><span>＋</span> New Chat</button>
+    </div>
+    <div class="chat-list" id="chatList">
+      <div class="chat-list-empty" id="chatListEmpty">
+        <span class="empty-chat-icon">✦</span>
+        <strong>No conversations yet</strong>
+        <span>Start a new chat to begin.</span>
+      </div>
+    </div>
+    <form class="ask chat-composer" id="ask">
+      <input id="q" placeholder="Message VRPAIData…" autocomplete="off" aria-label="Message VRPAIData">
+      <button type="button" id="mic" title="Voice input" aria-label="Voice input">🎤</button>
+      <button type="submit" aria-label="Send message">➤</button>
+    </form>
+    <div class="composer-footnote">Tamil · Tanglish · English</div>
+  </section>
+  <section class="quick-tools" aria-label="AI tools">
+    <button type="button" data-tool="research"><span>⌕</span> Research</button>
+    <button type="button" data-tool="developer"><span>⌘</span> Developer</button>
+    <button type="button" data-tool="creative"><span>✧</span> Creative</button>
+    <button type="button" data-tool="agents"><span>◎</span> AI Agents</button>
+  </section>
 </main>
-
-
-
+<footer class="workspace-footer">VRPAIData <span>Simple on the surface. Powerful underneath.</span></footer>
 <script>
 (function(){
 // Supabase browser client configuration. Replace the placeholder with the project's public anon/publishable key.
@@ -509,7 +558,49 @@ addEventListener("touchmove",ev=>move(ev.touches[0].clientX,ev.touches[0].client
 const qi=document.getElementById("q"),hud=document.getElementById("hud");
 let muted=false,tm=0;const chatHistory=[];
 function paintHud(){}
+
 function greeting(){return "வணக்கம்! நான் VRPAIData AI. உங்களுக்கு என்ன உதவி வேண்டும்?";}
+
+// Lightweight in-memory chat list: no sign-in screen and no private chat text is written to localStorage.
+const threadList=document.getElementById("chatList");
+const emptyThreadState=document.getElementById("chatListEmpty");
+const newThreadButton=document.getElementById("newChatBtn");
+const chatThreads=[];
+let activeThreadId=null;
+let threadCounter=0;
+function threadTitle(text){const clean=String(text||"").trim().replace(/\s+/g," ");return clean.length>34?clean.slice(0,34)+"…":clean||"New Chat";}
+function renderThreads(){
+  threadList.replaceChildren();
+  if(!chatThreads.length){threadList.appendChild(emptyThreadState);return;}
+  chatThreads.forEach(thread=>{
+    const row=document.createElement("button");row.type="button";row.className="chat-thread"+(thread.id===activeThreadId?" active":"");
+    const icon=document.createElement("span");icon.className="chat-thread-icon";icon.textContent="✦";
+    const copy=document.createElement("span");copy.className="chat-thread-copy";
+    const title=document.createElement("span");title.className="chat-thread-title";title.textContent=thread.title;
+    const meta=document.createElement("span");meta.className="chat-thread-meta";meta.textContent=thread.messages.length+" messages";
+    copy.append(title,meta);const arrow=document.createElement("span");arrow.className="chat-thread-arrow";arrow.textContent="›";
+    row.append(icon,copy,arrow);
+    row.addEventListener("click",()=>{activeThreadId=thread.id;chatHistory.splice(0,chatHistory.length,...thread.messages);renderThreads();const last=[...thread.messages].reverse().find(m=>m.role==="assistant");bubble.classList.remove("hint");bubble.textContent=last?.content||"இந்த உரையாடலைத் தொடருங்கள்.";stxt.textContent="ONLINE";qi.focus();});
+    threadList.appendChild(row);
+  });
+}
+function startNewThread(){
+  const thread={id:++threadCounter,title:"New Chat",messages:[]};
+  chatThreads.unshift(thread);activeThreadId=thread.id;chatHistory.length=0;
+  bubble.classList.add("hint");bubble.textContent="புதிய உரையாடலைத் தொடங்குங்கள். 👋";
+  stxt.textContent="ONLINE";qi.value="";renderThreads();qi.focus();
+}
+function recordThreadMessage(text,role){
+  let thread=chatThreads.find(t=>t.id===activeThreadId);
+  if(!thread){thread={id:++threadCounter,title:threadTitle(text),messages:[]};chatThreads.unshift(thread);activeThreadId=thread.id;}
+  if(role==="user"&&thread.messages.length===0)thread.title=threadTitle(text);
+  thread.messages.push({role,content:text});
+  thread.messages=thread.messages.slice(-20);
+  chatThreads.sort((a,b)=>b.id-a.id);
+  renderThreads();
+}
+newThreadButton.addEventListener("click",startNewThread);
+
 // ===== AUDIO: face touch panna welcome.mp3 mattum (lip sync illa) =====
 const WELCOME_CLIP="welcome.mp3",WELCOME_TEXT="Welcome VRPAIData! \u{1F44B}";
 let aud=null,busy=false,clipArm=false;
@@ -554,12 +645,14 @@ function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");nod=1;tB
   document.getElementById("ask").addEventListener("submit",async e=>{
    e.preventDefault();
    const q=qi.value.trim();if(!q)return;
+   recordThreadMessage(q,"user");
    qi.value="";wake();act=1;mood="FOCUSED";paintHud();
    stxt.textContent="THINKING";
    bubble.classList.remove("hint");bubble.textContent="Thinking…";
    try{
      clearTimeout(tm);nod=1;
-      await askOpenAI(q,t=>{stxt.textContent="REPLYING";bubble.textContent=t;bubble.scrollTop=bubble.scrollHeight;});
+      const answer=await askOpenAI(q,t=>{stxt.textContent="REPLYING";bubble.textContent=t;bubble.scrollTop=bubble.scrollHeight;});
+      recordThreadMessage(answer,"assistant");
       stxt.textContent="ONLINE";setTimeout(()=>{mood="CALM";},4000);
    }catch(err){
      console.error("OpenAI chat error:",err);
@@ -571,9 +664,10 @@ function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");nod=1;tB
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById("mic");
 if(SR&&mic){const r=new SR();r.lang="ta-IN";r.onresult=e=>{qi.value=e.results[0][0].transcript;document.getElementById("ask").requestSubmit();};
   r.onend=()=>mic.classList.remove("on");mic.onclick=()=>{wake();mic.classList.add("on");try{r.start();}catch(x){}};}else if(mic)mic.style.display="none";
+document.querySelectorAll("[data-tool]").forEach(btn=>btn.addEventListener("click",()=>{startNewThread();qi.value=btn.dataset.tool+" ";qi.focus();}));
+renderThreads();
 paintHud();
 
 })();
 </script>
-</body>
 </html>
