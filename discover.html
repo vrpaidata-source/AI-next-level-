@@ -1,336 +1,121 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Explore AI Power | VRPAIData AI</title><style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b18">
+<title>VRPAIData AI Agent Workspace</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;--bg:#050b18;--panel:#0b1a2e;--line:#1d3d5d;--cyan:#42d5ff;--muted:#8ea7c2}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#10345a 0,transparent 45%),var(--bg);color:#f4f9ff;font-family:Arial,system-ui,sans-serif}
+header{height:64px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff16;background:#050b18dd;position:sticky;top:0;z-index:3;backdrop-filter:blur(15px)}
+.logo{font-size:20px;font-weight:800}.logo span{color:#29aaff}
+.home{color:#a9dfff;text-decoration:none;border:1px solid #285578;border-radius:10px;padding:9px 13px;font-size:12px}
+main{width:min(900px,92%);margin:28px auto 40px}
+.intro{text-align:center;margin:12px auto 24px}.eyebrow{font:700 10px ui-monospace,monospace;letter-spacing:.2em;color:var(--cyan)}
+h1{font-size:clamp(26px,5vw,40px);margin:9px 0}.gradient{background:linear-gradient(90deg,#58aaff,#4be3ff);background-clip:text;color:transparent}
+.intro p{color:var(--muted);font-size:13px;line-height:1.6}
+.agent-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.agent{border:1px solid var(--line);background:linear-gradient(145deg,#10243b,#091526);color:#eaf6ff;border-radius:14px;padding:14px 12px;text-align:left;cursor:pointer;min-height:92px}
+.agent.active{border-color:#31bfe9;box-shadow:0 0 0 1px #31bfe933,inset 0 0 24px #0878a522;background:#102d49}
+.agent .ico{font-size:20px;color:#59d8ff}.agent strong{display:block;font-size:13px;margin:7px 0 4px}.agent small{display:block;color:#8da6c0;font-size:10px;line-height:1.4}
+.workspace{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#0b1b30,#071322);overflow:hidden;box-shadow:0 20px 60px #0005}
+.workspace-head{padding:14px 16px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.workspace-head strong{font-size:14px}.online{font-size:10px;color:#53e4b1}.online:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#53e4b1;margin-right:7px;box-shadow:0 0 9px #53e4b1}
+.messages{height:min(44vh,420px);min-height:240px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.welcome{margin:auto;text-align:center;max-width:520px;color:#a5bad0;font-size:13px;line-height:1.7;padding:20px}
+.welcome b{display:block;color:#e9f6ff;font-size:17px;margin-bottom:8px}
+.msg{max-width:92%;padding:12px 14px;border-radius:13px;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:#123b62;border:1px solid #28699b}
+.msg.ai{align-self:flex-start;background:#10243a;border:1px solid #24445f}
+.msg .who{font-size:9px;letter-spacing:.12em;color:#62cfff;font-weight:700;margin-bottom:5px}
+.typing{color:#60d8ff;font-size:12px;padding:8px}
+.composer{padding:12px;border-top:1px solid #ffffff12}
+.composer form{display:flex;gap:8px;padding:7px;border:1px solid #315c80;border-radius:13px;background:#061323}
+.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:9px;font-size:14px}
+.composer input::placeholder{color:#718aa5}
+.composer button{border:0;border-radius:10px;padding:0 17px;background:linear-gradient(90deg,#087cff,#00c8ff);color:white;font-size:19px;cursor:pointer}
+.composer button:disabled{opacity:.5}
+.note{text-align:center;color:#6f87a1;font-size:10px;margin-top:9px}
+@media(max-width:600px){header{height:58px;padding:0 4%}main{width:92%;margin:18px auto 28px}.agent-grid{grid-template-columns:repeat(2,1fr);gap:8px}.agent{min-height:86px;padding:11px}.messages{height:43vh;min-height:220px}.msg{max-width:96%}}
+</style>
+</head>
+<body>
+<header><div class="logo">VRPAIData <span>AI</span></div><a class="home" href="index.html">← Home</a></header>
+<main>
+  <section class="intro"><div class="eyebrow">AI AGENT COMMAND SPACE</div><h1>Choose your <span class="gradient">AI Agent</span></h1><p>உங்கள் வேலையைத் தேர்ந்தெடுங்கள். கேள்வியைக் கொடுங்கள். VRPAIData AI உதவும்.</p></section>
+  <section class="agent-grid" aria-label="AI agent modes">
+    <button class="agent active" data-agent="assistant"><span class="ico">✦</span><strong>AI Assistant</strong><small>Everyday questions and guidance</small></button>
+    <button class="agent" data-agent="research"><span class="ico">⌕</span><strong>Research Agent</strong><small>Research, compare and explain</small></button>
+    <button class="agent" data-agent="coding"><span class="ico">⌘</span><strong>Coding Agent</strong><small>Code, debug and technical help</small></button>
+    <button class="agent" data-agent="data"><span class="ico">▥</span><strong>Data Agent</strong><small>Analyze data and calculations</small></button>
+    <button class="agent" data-agent="business"><span class="ico">◈</span><strong>Business Agent</strong><small>Plans, strategy and operations</small></button>
+    <button class="agent" data-agent="creative"><span class="ico">✧</span><strong>Creative Agent</strong><small>Writing, ideas and content</small></button>
+    <button class="agent" data-agent="automation"><span class="ico">⚡</span><strong>Automation Agent</strong><small>Workflows and automation plans</small></button>
+    <button class="agent" data-agent="quality"><span class="ico">✓</span><strong>Quality Agent</strong><small>Review, test plans and improve</small></button>
+    <button class="agent" data-agent="security"><span class="ico">⬡</span><strong>Security Agent</strong><small>Security review and safe practices</small></button>
+  </section>
+  <section class="workspace">
+    <div class="workspace-head"><strong id="activeAgentName">✦ AI Assistant</strong><span class="online">READY</span></div>
+    <div class="messages" id="messages"><div class="welcome" id="welcome"><b>வணக்கம்! VRPAIData AI தயாராக உள்ளது.</b>மேலே ஒரு Agent-ஐத் தேர்ந்தெடுத்து உங்கள் வேலையைத் தொடங்குங்கள்.<br>Login / Signup தேவையில்லை.</div></div>
+    <div class="composer"><form id="chatForm"><input id="userInput" maxlength="4000" autocomplete="off" placeholder="உங்கள் கேள்வியை இங்கே எழுதுங்கள்…" required><button id="sendButton" type="submit" aria-label="Send">➤</button></form><div class="note" id="note">Tamil · Tanglish · English · Guest access</div></div>
+  </section>
+</main>
+<script>
+const SUPABASE_URL="https://kuqjjkpeqpwfoczhjaui.supabase.co";
+const SUPABASE_KEY="sb_publishable_vbF6X0SozXJtBqXhzg4Idw_gmPauNRu";
+const ENDPOINT=SUPABASE_URL+"/functions/v1/vrpaidata-chat";
+const form=document.getElementById("chatForm"),input=document.getElementById("userInput"),messages=document.getElementById("messages"),send=document.getElementById("sendButton");
+let selected="assistant",history=[];
+const agentNames={assistant:"✦ AI Assistant",research:"⌕ Research Agent",coding:"⌘ Coding Agent",data:"▥ Data Agent",business:"◈ Business Agent",creative:"✧ Creative Agent",automation:"⚡ Automation Agent",quality:"✓ Quality Agent",security:"⬡ Security Agent"};
+const agentPrompts={
+assistant:"Act as a capable, helpful general AI assistant. Answer clearly and accurately.",
+research:"Act as a research analyst. Separate verified facts from assumptions, structure findings, identify uncertainties, and do not invent sources or claim browsing if unavailable.",
+coding:"Act as a senior software engineer. Inspect requirements carefully, provide complete working code when requested, explain integration and test steps, and flag security risks.",
+data:"Act as a data analyst. Check calculations, state assumptions, show methods, and summarize actionable insights.",
+business:"Act as a business strategy and operations analyst. Create practical plans, milestones, risks, and measurable outcomes.",
+creative:"Act as a professional creative director and writer. Produce original, polished concepts and content matching the user's language and brief.",
+automation:"Act as an automation architect. Design executable workflows, triggers, steps, failure handling and permissions. Do not claim to have executed integrations.",
+quality:"Act as a QA and code-review specialist. Identify bugs, edge cases, security concerns, test cases and prioritized fixes.",
+security:"Act as a defensive application security reviewer. Focus on authorized systems, secure configuration, least privilege and remediation."
+};
+document.querySelectorAll(".agent").forEach(btn=>btn.addEventListener("click",()=>{
+  selected=btn.dataset.agent;
+  document.querySelectorAll(".agent").forEach(x=>x.classList.toggle("active",x===btn));
+  document.getElementById("activeAgentName").textContent=agentNames[selected];
+  input.placeholder=selected==="assistant"?"உங்கள் கேள்வியை இங்கே எழுதுங்கள்…":agentNames[selected]+" — உங்கள் task-ஐ எழுதுங்கள்…";
+  input.focus();
+}));
+function addMessage(text,role){
+  const welcome=document.getElementById("welcome");if(welcome)welcome.remove();
+  const box=document.createElement("div");box.className="msg "+(role==="user"?"user":"ai");
+  const who=document.createElement("div");who.className="who";who.textContent=role==="user"?"YOU":agentNames[selected].toUpperCase();
+  const body=document.createElement("div");body.textContent=text;box.append(who,body);messages.append(box);messages.scrollTop=messages.scrollHeight;return body;
 }
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  background: #050b18;
-  color: #ffffff;
-  font-family: Arial, sans-serif;
-  overflow-x: hidden;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  width: 500px;
-  height: 500px;
-  background: #0066ff;
-  filter: blur(180px);
-  opacity: 0.16;
-  top: -180px;
-  left: -150px;
-  z-index: -1;
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  width: 450px;
-  height: 450px;
-  background: #00c8ff;
-  filter: blur(180px);
-  opacity: 0.12;
-  bottom: -200px;
-  right: -120px;
-  z-index: -1;
-}
-
-header {
-  width: 100%;
-  padding: 22px 8%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  background: rgba(5,11,24,0.8);
-  backdrop-filter: blur(15px);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.logo {
-  font-size: 23px;
-  font-weight: bold;
-  letter-spacing: 1px;
-}
-
-.logo span {
-  color: #29aaff;
-}
-
-nav {
-  display: flex;
-  gap: 30px;
-}
-
-nav a {
-  color: #b9c8dd;
-  text-decoration: none;
-  font-size: 14px;
-  transition: 0.3s;
-}
-
-nav a:hover {
-  color: #35baff;
-}
-
-.header-btn {
-  padding: 11px 20px;
-  border-radius: 30px;
-  background: linear-gradient(90deg,#087cff,#00c8ff);
-  color: white;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.hero {
-  min-height: 82vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 80px 20px;
-}
-
-.tag {
-  border: 1px solid rgba(0,190,255,0.35);
-  color: #54d5ff;
-  background: rgba(0,140,255,0.08);
-  padding: 9px 18px;
-  border-radius: 30px;
-  font-size: 12px;
-  letter-spacing: 2px;
-  margin-bottom: 30px;
-}
-
-.hero h1 {
-  font-size: clamp(42px, 8vw, 76px);
-  line-height: 1.12;
-  font-weight: 800;
-  max-width: 900px;
-}
-
-.gradient {
-  background: linear-gradient(90deg,#278cff,#00e1ff);
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-.hero p {
-  max-width: 650px;
-  color: #9aabc3;
-  font-size: 17px;
-  line-height: 1.8;
-  margin: 25px 0 35px;
-}
-
-.buttons {
-  display: flex;
-  gap: 15px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.primary-btn, .secondary-btn {
-  padding: 15px 28px;
-  border-radius: 10px;
-  text-decoration: none;
-  font-weight: bold;
-  font-size: 14px;
-  transition: 0.3s;
-}
-
-.primary-btn {
-  background: linear-gradient(90deg,#087cff,#00c8ff);
-  color: white;
-  box-shadow: 0 0 25px rgba(0,140,255,0.3);
-}
-
-.secondary-btn {
-  border: 1px solid #28415f;
-  color: white;
-  background: rgba(255,255,255,0.04);
-}
-
-.primary-btn:hover, .secondary-btn:hover {
-  transform: translateY(-4px);
-}
-
-.section {
-  padding: 75px 8%;
-  text-align: center;
-}
-
-.section h2 {
-  font-size: 34px;
-  margin-bottom: 15px;
-}
-
-.section > p {
-  color: #94a7c0;
-  margin-bottom: 45px;
-  line-height: 1.7;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
-  gap: 22px;
-}
-
-.card {
-  padding: 30px 25px;
-  text-align: left;
-  background: linear-gradient(145deg,rgba(19,39,67,0.8),rgba(7,17,34,0.8));
-  border: 1px solid rgba(60,160,255,0.18);
-  border-radius: 18px;
-  transition: 0.3s;
-}
-
-.card:hover {
-  transform: translateY(-7px);
-  border-color: #168dff;
-  box-shadow: 0 10px 35px rgba(0,120,255,0.12);
-}
-
-.card .icon {
-  font-size: 30px;
-  margin-bottom: 20px;
-}
-
-.card h3 {
-  font-size: 19px;
-  margin-bottom: 12px;
-}
-
-.card p {
-  color: #91a4bd;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.cta {
-  margin: 60px 8%;
-  padding: 55px 25px;
-  text-align: center;
-  border-radius: 22px;
-  border: 1px solid rgba(0,180,255,0.25);
-  background: linear-gradient(120deg,rgba(0,90,200,0.17),rgba(0,200,255,0.06));
-}
-
-.cta h2 {
-  font-size: 30px;
-  margin-bottom: 15px;
-}
-
-.cta p {
-  color: #9aabc3;
-  margin-bottom: 25px;
-  line-height: 1.7;
-}
-
-footer {
-  padding: 28px 8%;
-  text-align: center;
-  border-top: 1px solid rgba(255,255,255,0.08);
-  color: #72839c;
-  font-size: 13px;
-}
-
-@media(max-width:650px) {
-  header {
-    padding: 18px 5%;
+function showTyping(){const x=document.createElement("div");x.id="typing";x.className="typing";x.textContent="VRPAIData AI is working…";messages.append(x);messages.scrollTop=messages.scrollHeight;}
+function removeTyping(){document.getElementById("typing")?.remove();}
+async function askAgent(text){
+  const system={role:"system",content:agentPrompts[selected]+" Reply in the same language as the user (Tamil/Tanglish/English). Be honest about tools: you cannot claim to browse, execute code, change files, deploy, or contact external services unless an available tool actually did it. For tasks requiring external actions, provide the deliverable or exact steps and state the limitation."};
+  const payload=[system,...history.slice(-18),{role:"user",content:text}];
+  const response=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY},body:JSON.stringify({messages:payload,stream:true})});
+  if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.error||"AI service returned "+response.status);}
+  let full="";
+  if((response.headers.get("content-type")||"").includes("application/json")){
+    const data=await response.json();full=typeof data.reply==="string"?data.reply:"";
+  }else{
+    const reader=response.body.getReader(),decoder=new TextDecoder();
+    for(;;){const {done,value}=await reader.read();if(done)break;full+=decoder.decode(value,{stream:true});}
   }
-
-  nav {
-    display: none;
-  }
-
-  .logo {
-    font-size: 19px;
-  }
-
-  .hero {
-    min-height: 75vh;
-  }
-
-  .hero p {
-    font-size: 15px;
-  }
-
-  .section {
-    padding: 55px 6%;
-  }
-
-  .section h2 {
-    font-size: 28px;
-  }
-
-  .cta {
-    margin: 35px 5%;
-  }
+  full=full.trim();if(!full)throw new Error("AI response was empty.");return full;
 }
-
-
-.cards{max-width:1100px;margin-left:auto;margin-right:auto}
-</style></head><body>
-<header><div class="logo">VRPAIData <span>AI</span></div>
-<nav><a href="index.html">Home</a><a href="#features">Features</a><a href="#about">About</a></nav>
-<a href="chat.html" class="header-btn">Start Chatting ↗</a></header>
-<main><section class="section" id="features">
-  <h2>Explore <span class="gradient">AI Power</span></h2>
-  <p>Powerful possibilities. One intelligent platform.</p>
-
-  <div class="cards">
-
-    <div class="card">
-      <div class="icon">✦</div>
-      <h3>AI Assistant</h3>
-      <p>Discover intelligent conversations and AI-powered assistance.</p>
-    </div>
-
-    <div class="card">
-      <div class="icon">✧</div>
-      <h3>AI Creativity</h3>
-      <p>Explore new creative possibilities with artificial intelligence.</p>
-    </div>
-
-    <div class="card">
-      <div class="icon">⚡</div>
-      <h3>Smart Experience</h3>
-      <p>A modern and simple experience designed for your digital world.</p>
-    </div>
-
-    <div class="card">
-      <div class="icon">◈</div>
-      <h3>Future Technology</h3>
-      <p>Step into the future with next-generation AI technology.</p>
-    </div>
-
-  </div>
-</section>
-
-<section class="cta" id="about">
-  <h2>Something <span class="gradient">Amazing</span> is Coming.</h2>
-  <p>
-    We are building the next generation VRPAIData AI platform.
-    Your AI journey starts here.
-  </p>
-  <a href="chat.html" class="primary-btn">Start Chatting ↗</a>
-</section>
-
-</main><footer>
-  © 2026 VRPAIData AI. All Rights Reserved.
-  <br><br>
-  Built for the Future ✦
-</footer></body></html>
+form.addEventListener("submit",async e=>{
+  e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;
+  addMessage(text,"user");input.value="";send.disabled=true;input.disabled=true;showTyping();
+  try{const reply=await askAgent(text);removeTyping();addMessage(reply,"ai");history.push({role:"user",content:text},{role:"assistant",content:reply});history=history.slice(-20);}
+  catch(err){removeTyping();addMessage("மன்னிக்கவும். "+err.message,"ai");}
+  finally{send.disabled=false;input.disabled=false;input.focus();}
+});
+</script>
+</body></html>

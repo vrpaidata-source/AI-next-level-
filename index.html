@@ -321,7 +321,7 @@ footer {
 
 html,body{height:100%;overflow:hidden}
 header{position:static;padding:10px 5%}
-header nav{display:none}.logo{font-size:19px}.header-btn{padding:8px 15px}
+header nav{display:none}.logo{font-size:19px}.header-btn{display:none}
 .hero{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:calc(100dvh - 54px);min-height:0!important;padding:4px 5% 10px!important;text-align:center}
 .hero-text{display:contents}
 .hero h1{order:0;font-size:clamp(20px,3.6dvh,30px);line-height:1.15}
@@ -341,13 +341,6 @@ header nav{display:none}.logo{font-size:19px}.header-btn{padding:8px 15px}
 <header>
   <div class="logo">VRPAIData <span>AI</span></div>
 
-  <nav>
-    <a href="#">Home</a>
-    <a href="#features">Features</a>
-    <a href="#about">About</a>
-  </nav>
-
-  <a href="discover.html" class="header-btn">Explore AI ↗</a>
 </header>
 
 <main>
@@ -363,10 +356,7 @@ header nav{display:none}.logo{font-size:19px}.header-btn{padding:8px 15px}
 
   
 
-  <div class="buttons">
-    <a href="chat.html" class="primary-btn">Start Chatting ↗</a>
-    <a href="discover.html" class="secondary-btn">Discover More</a>
-  </div>
+
   </div>
   <div class="face-wrap" id="stage">
     <canvas id="face" aria-label="VRPAIData AI face"></canvas>
@@ -374,7 +364,9 @@ header nav{display:none}.logo{font-size:19px}.header-btn{padding:8px 15px}
     <div class="status"><i></i><span id="stxt">STANDBY</span></div>
     <div class="bubble hint" id="bubble">👆 திரையைத் தொடுங்கள் / mouse அசையுங்கள்</div>
     <div class="hud" id="hud"></div>
-    <form class="ask" id="ask"><input id="q" placeholder="Ask anything — தமிழ் / Thanglish / English" autocomplete="off"><button type="button" id="mic" title="Voice">🎤</button><button type="submit">➤</button></form>
+  </div>
+  <div class="buttons discover-only">
+    <a href="discover.html" class="secondary-btn">Discover More</a>
   </div>
 </section>
 
@@ -505,73 +497,27 @@ function move(x,y){
   const pt=ev.touches?ev.touches[0]:ev;if(pt&&pt.clientX!=null)move(pt.clientX,pt.clientY);wake();},{passive:true}));
 addEventListener("touchmove",ev=>move(ev.touches[0].clientX,ev.touches[0].clientY),{passive:true});
 
-/* ===== CHAT (OpenAI) - local memory/learning illa ===== */
-const qi=document.getElementById("q"),hud=document.getElementById("hud");
-let muted=false,tm=0;const chatHistory=[];
+/* ===== WELCOME AUDIO ONLY ===== */
+let tm=0;
 function paintHud(){}
-function greeting(){return "வணக்கம்! நான் VRPAIData AI. உங்களுக்கு என்ன உதவி வேண்டும்?";}
-// ===== AUDIO: face touch panna welcome.mp3 mattum (lip sync illa) =====
-const WELCOME_CLIP="welcome.mp3",WELCOME_TEXT="Welcome VRPAIData! \u{1F44B}";
+const WELCOME_CLIP="welcome.mp3",WELCOME_TEXT="Welcome VRPAIData! 👋";
 let aud=null,busy=false,clipArm=false;
-function playClip(){if(muted||busy)return;busy=true;
+function playClip(){
+  if(busy)return;busy=true;
   aud=new Audio(WELCOME_CLIP);
   aud.onplay=()=>{stxt.textContent="SPEAKING";};
   aud.onended=aud.onerror=()=>{busy=false;stxt.textContent="ONLINE";};
   aud.play().catch(()=>{busy=false;if(clipArm)return;clipArm=true;
     const ev=["pointerup","touchend","click","keydown"],retry=()=>{ev.forEach(e=>removeEventListener(e,retry));clipArm=false;playClip();};
-    ev.forEach(e=>addEventListener(e,retry,{passive:true}));});}
+    ev.forEach(e=>addEventListener(e,retry,{passive:true}));});
+}
 cv.addEventListener("pointerup",()=>{if(awake)playClip();});
-function addLink(){const a=document.createElement("a");a.href="chat.html";a.textContent="அரட்டை அடிக்க வாங்க ↗";bubble.appendChild(document.createElement("br"));bubble.appendChild(a);}
-function sayClip(){clearTimeout(tm);bubble.classList.remove("hint");bubble.textContent=WELCOME_TEXT;addLink();nod=1;tBrow=.6;playClip();}
-const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter("ta",{granularity:"grapheme"}):null;
-function say(txt,link){clearTimeout(tm);bubble.classList.remove("hint");nod=1;tBrow=mood==="CURIOUS"?.9:.6;
-  const g=seg?[...seg.segment(txt)].map(s=>s.segment):Array.from(txt);let i=0;
-  (function f(){i=Math.min(g.length,i+2);bubble.textContent=g.slice(0,i).join("");bubble.scrollTop=bubble.scrollHeight;
-    if(i<g.length)tm=setTimeout(f,12);else{if(link)addLink();setTimeout(()=>{mood="CALM";paintHud();},4000);}})();}
-// OpenAI chat is called through a secure same-origin backend.
- // Never put an OpenAI API key in this browser file.
- async function askOpenAI(question,onDelta){
-    chatHistory.push({role:"user",content:question});
-    try{
-      const response=await fetch(SUPABASE_URL+"/functions/v1/vrpaidata-chat",{
-        method:"POST",
-        headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY},
-        body:JSON.stringify({messages:chatHistory.slice(-20),stream:true})
-      });
-      if(!response.ok){const d=await response.json().catch(()=>({}));throw new Error(d.error||"Chat service returned "+response.status);}
-      let full="";
-      if((response.headers.get("content-type")||"").includes("application/json")){
-        const d=await response.json();full=typeof d.reply==="string"?d.reply:"";if(full)onDelta(full);
-      }else{
-        const rd=response.body.getReader(),dec=new TextDecoder();
-        for(;;){const {done,value}=await rd.read();if(done)break;full+=dec.decode(value,{stream:true});onDelta(full);}
-      }
-      full=full.trim();if(!full)throw new Error("Empty AI reply");
-      chatHistory.push({role:"assistant",content:full});
-      return full;
-    }catch(err){chatHistory.pop();throw err;}
-  }
-  document.getElementById("ask").addEventListener("submit",async e=>{
-   e.preventDefault();
-   const q=qi.value.trim();if(!q)return;
-   qi.value="";wake();act=1;mood="FOCUSED";paintHud();
-   stxt.textContent="THINKING";
-   bubble.classList.remove("hint");bubble.textContent="Thinking…";
-   try{
-     clearTimeout(tm);nod=1;
-      await askOpenAI(q,t=>{stxt.textContent="REPLYING";bubble.textContent=t;bubble.scrollTop=bubble.scrollHeight;});
-      stxt.textContent="ONLINE";setTimeout(()=>{mood="CALM";},4000);
-   }catch(err){
-     console.error("OpenAI chat error:",err);
-     stxt.textContent="CHAT OFFLINE";
-     const message=String(err?.message||"AI chat unavailable");
-     say("மன்னிக்கவும், இப்போது பதில் வரவில்லை. மீண்டும் முயற்சி செய்யுங்கள். ("+message+")");
-   }
- });
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById("mic");
-if(SR&&mic){const r=new SR();r.lang="ta-IN";r.onresult=e=>{qi.value=e.results[0][0].transcript;document.getElementById("ask").requestSubmit();};
-  r.onend=()=>mic.classList.remove("on");mic.onclick=()=>{wake();mic.classList.add("on");try{r.start();}catch(x){}};}else if(mic)mic.style.display="none";
+function sayClip(){
+  clearTimeout(tm);bubble.classList.remove("hint");bubble.textContent=WELCOME_TEXT;
+  nod=1;tBrow=.6;playClip();
+}
 paintHud();
+
 
 })();
 </script>
