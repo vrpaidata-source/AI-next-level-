@@ -333,6 +333,51 @@ header nav{display:none}.logo{font-size:19px}.header-btn{display:none}
 .hud{margin-top:8px;gap:10px;font-size:9px}.ask{margin-top:8px}.ask input{padding:10px 14px}.ask button{width:38px;height:38px}
 #hud{display:none}
 .bubble{max-height:20dvh}
+.bubble:empty{display:none}
+.discover-only{order:3;opacity:0;pointer-events:none;transform:translateY(8px);transition:.4s}
+body.sp .discover-only{opacity:1;pointer-events:auto;transform:none}
+#dim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.3s;z-index:40}
+body.so #dim{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:80dvh;overflow:auto;background:#0b1730;border-radius:30px 30px 0 0;padding:10px 16px 28px;border-top:1px solid rgba(84,213,255,.3);transform:translateY(105%);transition:.35s cubic-bezier(.2,.8,.2,1)}
+body.so #sheet{transform:none}
+.grip{width:44px;height:5px;border-radius:3px;background:#2a3d5e;margin:0 auto 14px}
+.sh-h{display:flex;align-items:center;gap:14px;margin-bottom:16px;font-size:18px}
+.sh-h b{flex:1;text-align:center;margin-right:36px}
+.sh-h button,.cx button{background:#16264a;border:0;color:#dff4ff;width:36px;height:36px;border-radius:50%;font-size:15px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.tile,.row{background:#101f3d;border:1px solid rgba(84,213,255,.15);border-radius:18px;color:#e8f4ff;cursor:pointer;font:inherit}
+.tile{padding:16px 6px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px}
+.ico{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1a2f58;color:#54d5ff;font:700 15px monospace}
+.row{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;margin-bottom:10px;text-align:left}
+.row small{display:block;color:#7fb6d9;margin-top:3px}.row .go{margin-left:auto;color:#7fb6d9}
+#dock{position:fixed;left:10px;right:10px;bottom:10px;z-index:30;display:none;align-items:center;gap:8px;padding:8px;border-radius:32px;background:#0e1c38;border:1px solid rgba(84,213,255,.3);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+body.dk #dock{display:flex}body.dk .hero{height:calc(100dvh - 110px)}
+#dock input,.cf input{flex:1;min-width:0;background:none;border:0;outline:0;color:#e8f4ff;font-size:15px;padding:8px}
+.rb{width:40px;height:40px;border-radius:50%;border:0;background:#1a2f58;color:#dff4ff;cursor:pointer;font-size:18px;flex:none}
+.rb.go{background:linear-gradient(90deg,#087cff,#00c8ff)}.rb.on{background:#ff4d6d;animation:pulse 1s infinite}
+#chat{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:var(--bg);color:#eef;font-family:var(--ff)}
+#chat.open{display:flex}
+#chat[data-th=analyst]{--ac:#2dffa8;--bg:#04110d;--ff:ui-monospace,Menlo,monospace;--r:4px}
+#chat[data-th=coder]{--ac:#ffb454;--bg:#120e08;--ff:ui-monospace,Menlo,monospace;--r:10px}
+#chat[data-th=writer]{--ac:#ff8fa3;--bg:#190e13;--ff:Georgia,serif;--r:22px}
+#chat[data-th=advisor]{--ac:#a78bfa;--bg:#0e0c1e;--ff:Arial,sans-serif;--r:14px}
+.ch{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ch .ico{background:var(--ac);color:#04101a;width:40px;height:40px}.ch div{flex:1;min-width:0}.ch small{display:block;color:var(--ac);font-size:11px}
+.cx{display:flex;gap:6px}.cx button{background:rgba(255,255,255,.08)}
+.meter{height:3px;background:rgba(255,255,255,.08)}.meter i{display:block;height:100%;background:var(--ac);transition:.4s}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:88%;padding:11px 14px;border-radius:var(--r);line-height:1.6;font-size:14.5px;word-wrap:break-word}
+.m.u{align-self:flex-end;background:var(--ac);color:#04101a}
+.m.b{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}
+#chat[data-th=analyst] .m.b::before{content:"> ";color:var(--ac)}
+.m pre{background:#000;color:var(--ac);padding:10px;border-radius:8px;overflow:auto;margin:8px 0;font:12.5px monospace;white-space:pre}
+.act{display:flex;gap:12px;margin-top:8px}.act button{background:none;border:0;color:var(--ac);font-size:12px;cursor:pointer;padding:0}
+.dots i{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--ac);animation:pulse 1s infinite}
+.chips{display:flex;gap:8px;overflow:auto;padding:6px 12px}.chips button{flex:none;border:1px solid var(--ac);color:var(--ac);background:none;border-radius:20px;padding:8px 14px;font:inherit;font-size:12.5px;cursor:pointer}
+.cf{display:flex;gap:8px;align-items:center;padding:8px 10px 14px}.cf input{background:rgba(255,255,255,.07);border-radius:24px;padding:12px 16px}
+#cmenu{position:absolute;right:10px;top:58px;background:#16182b;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:6px;display:none;z-index:5}
+#cmenu.open{display:block}#cmenu button{display:block;width:100%;background:none;border:0;color:#eef;padding:10px 16px;text-align:left;font:inherit;font-size:14px;cursor:pointer}
+.lock{text-align:center;color:#ffb454;padding:10px;font-size:13px}
 </style>
 </head>
 
@@ -362,11 +407,11 @@ header nav{display:none}.logo{font-size:19px}.header-btn{display:none}
     <canvas id="face" aria-label="VRPAIData AI face"></canvas>
     <div class="scan"></div>
     <div class="status"><i></i><span id="stxt">STANDBY</span></div>
-    <div class="bubble hint" id="bubble">👆 திரையைத் தொடுங்கள் / mouse அசையுங்கள்</div>
+    <div class="bubble" id="bubble"></div>
     <div class="hud" id="hud"></div>
   </div>
   <div class="buttons discover-only">
-    <a href="discover.html" class="secondary-btn">Discover More</a>
+    <a href="#" id="disc" class="secondary-btn">Discover More</a>
   </div>
 </section>
 
@@ -505,8 +550,8 @@ let aud=null,busy=false,clipArm=false;
 function playClip(){
   if(busy)return;busy=true;
   aud=new Audio(WELCOME_CLIP);
-  aud.onplay=()=>{stxt.textContent="SPEAKING";};
-  aud.onended=aud.onerror=()=>{busy=false;stxt.textContent="ONLINE";};
+  aud.onplay=()=>{stxt.textContent="SPEAKING";document.body.classList.add("sp");};
+  aud.onended=()=>{busy=false;stxt.textContent="ONLINE";document.body.classList.remove("sp");};aud.onerror=()=>{busy=false;stxt.textContent="ONLINE";document.body.classList.add("sp");setTimeout(()=>document.body.classList.remove("sp"),6000);};
   aud.play().catch(()=>{busy=false;if(clipArm)return;clipArm=true;
     const ev=["pointerup","touchend","click","keydown"],retry=()=>{ev.forEach(e=>removeEventListener(e,retry));clipArm=false;playClip();};
     ev.forEach(e=>addEventListener(e,retry,{passive:true}));});
@@ -518,6 +563,148 @@ function sayClip(){
 }
 paintHud();
 
+
+})();
+</script>
+<div id="dim"></div>
+<section id="sheet" aria-label="AI agents"><div class="grip"></div>
+<div class="sh-h"><button id="sx" aria-label="Close">✕</button><b>AI Agents</b></div>
+<div class="tiles" id="tiles"></div><div id="rows"></div></section>
+<section id="chat" data-th="analyst"><div class="ch"><button class="rb" id="cb" aria-label="Back">‹</button><span class="ico" id="cic"></span><div><b id="cn"></b><small id="cs"></small></div>
+<span class="cx"><button id="cm" aria-label="Menu">⋯</button></span></div>
+<div id="cmenu"><button data-a="clear">Clear chat</button><button data-a="export">Export chat</button><button data-a="voice">Voice reply: off</button><button data-a="agents">Switch agent</button></div>
+<div class="meter"><i id="mt" style="width:0"></i></div><div id="msgs"></div><div class="chips" id="chips"></div>
+<div class="cf"><input type="file" id="cfile" hidden accept=".csv,.txt,.pdf,image/*"><input id="ci" placeholder="Message or type /help" autocomplete="off"><button class="rb" id="cat" aria-label="Attach file">📎</button><button class="rb go" id="cgo" aria-label="Send">➤</button></div></section>
+<div id="dock"><button class="rb" id="dp" aria-label="Agents">+</button><input id="di" placeholder="Ask VRPAIData agents…" autocomplete="off"><button class="rb" id="dat" aria-label="Attach file">📎</button><button class="rb go" id="dg" aria-label="Send">➤</button></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),B=document.body,LIM=5,E=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const A={
+analyst:{n:"Data Analyst",d:"KPIs, trends, SQL",ic:"DA",q:["Sales trend analysis","Explain churn rate","SQL for top customers"],
+kb:[[["trend","sales","growth"],"Sales trend checklist:\n1. Compare MoM and YoY growth, not only totals.\n2. Split by channel and region to find the driver.\n3. Check seasonality before calling it a trend.\nShare your numbers and I will work out the rates."],
+[["churn","retention"],"Churn rate = customers lost ÷ customers at start × 100.\nTrack cohorts by signup month; a drop after month 2 usually points to onboarding."],
+[["sql","query","top"],"```sql\nSELECT customer_id, SUM(amount) AS total\nFROM orders\nGROUP BY customer_id\nORDER BY total DESC\nLIMIT 10;\n```\nTop 10 customers by revenue."],
+[["kpi","metric","dashboard"],"Core KPIs: active users, p95 query latency, pipeline success rate, cost per query, data freshness."],
+[["anomaly","spike","drop"],"Start with rolling mean ± 3σ, then rule out data-quality causes (late loads, schema drift) before business causes."]]},
+coder:{n:"Code Helper",d:"Debug, build, optimise",ic:"</>",q:["Fix a JS bug","Python function example","Fetch API example"],
+kb:[[["bug","error","fix","undefined"],"Debug flow:\n1. Reproduce with the smallest input.\n2. Read the first error line, not the last.\n3. Log inputs at the failing step.\nPaste your code and the error and I will pinpoint it."],
+[["python","function"],"```python\ndef average(nums):\n    return sum(nums) / len(nums) if nums else 0\n```"],
+[["api","fetch","json"],"```js\nconst r = await fetch(url);\nif (!r.ok) throw new Error(r.status);\nconst data = await r.json();\n```"],
+[["slow","optimi","perform"],"Measure first. Then: cache repeated work, batch network calls, index hot DB columns, avoid work inside render loops."]]},
+writer:{n:"Tamil Writer",d:"Tamil, Tanglish, English",ic:"அ",q:["Write a polite email","Instagram caption","Short story idea"],
+kb:[[["email","mail"],"Subject: Request for a meeting\n\nHello [Name],\nI hope you are well. Could we schedule 20 minutes this week to discuss [topic]? I am free on [day/time].\nThank you,\n[Your name]"],
+[["caption","post","instagram"],"வெற்றி என்பது ஒரு நாளில் வராது – ஆனால் ஒவ்வொரு நாளும் முயற்சி செய்தால் வரும்.\n(Success is not one day – it is every day.)"],
+[["hi","hello","vanakkam","வணக்கம்"],"வணக்கம்! Naan ungal Tamil Writer. Email, caption, kavithai, kathai – edhu venum?"],
+[["story","kathai","கதை"],"Idea: oru chinna gramathil, pazhaya radio-vil ovvoru iravum oru puthu kural ketkum… adhu yaarudaiyadhu?"]]},
+advisor:{n:"Business Advisor",d:"Startup, pricing, plans",ic:"BA",q:["Validate my idea","Pricing strategy","90-day roadmap"],
+kb:[[["idea","startup","business"],"Validate in 3 steps: (1) talk to 10 target customers, (2) find the one painful problem, (3) pre-sell before building."],
+[["price","pricing"],"Price on value, not cost. Offer 3 tiers, anchor with the middle one, and test with 5 real customers before launch."],
+[["plan","roadmap"],"90 days: Days 1-30 discovery and prototype. 31-60 pilot with 5 users. 61-90 measure retention, fix, then charge."],
+[["market","customer"],"Define one narrow segment first: who, what they pay for today, and how they find solutions."]]}};
+const F=[],T=(u,n,img)=>"{{f:"+(F.push({u,n,img})-1)+"}}",pick=a=>a[Math.random()*a.length|0];
+function poster(p){const c=document.createElement("canvas");c.width=c.height=640;const x=c.getContext("2d");let h=0;for(const ch of p)h=(h*31+ch.charCodeAt(0))%360;
+const g=x.createLinearGradient(0,0,640,640);g.addColorStop(0,`hsl(${h},80%,22%)`);g.addColorStop(1,`hsl(${(h+70)%360},85%,50%)`);x.fillStyle=g;x.fillRect(0,0,640,640);
+for(let i=0;i<14;i++){x.fillStyle=`hsla(${(h+i*25)%360},90%,70%,.14)`;x.beginPath();x.arc((h*7+i*97)%640,(h*3+i*131)%640,40+(i*23)%110,0,6.283);x.fill()}
+x.fillStyle="#fff";x.font="bold 44px Arial";x.textAlign="center";const L=[];let s="";p.split(" ").forEach(t=>{if((s+t).length>16){L.push(s);s=""}s+=t+" "});L.push(s);
+L.slice(0,6).forEach((l,i)=>x.fillText(l.trim(),320,260+i*56-(Math.min(L.length,6)-1)*28));x.font="16px Arial";x.fillText("VRPAIData · Image Studio",320,610);return c.toDataURL("image/png")}
+const TR={hello:["வணக்கம்","नमस्ते"],"thank you":["நன்றி","धन्यवाद"],"good morning":["காலை வணக்கம்","सुप्रभात"],"good night":["இனிய இரவு","शुभ रात्रि"],"how are you":["எப்படி இருக்கிறீர்கள்?","आप कैसे हैं?"],welcome:["வரவேற்கிறோம்","स्वागत है"],sorry:["மன்னிக்கவும்","माफ़ कीजिए"],please:["தயவுசெய்து","कृपया"],"what is your name":["உங்கள் பெயர் என்ன?","आपका नाम क्या है?"],"i love you":["நான் உன்னை நேசிக்கிறேன்","मैं तुमसे प्यार करता हूँ"]};
+const QZ=[{q:"Quiz: What gas do plants absorb for photosynthesis?",a:"carbon dioxide"},{q:"Quiz: 12 × 12 = ?",a:"144"},{q:"Quiz: Capital of Tamil Nadu?",a:"chennai"},{q:"Quiz: Which planet is the Red Planet?",a:"mars"},{q:"Quiz: Square root of 81?",a:"9"}];
+const IQ=["Tell me about yourself in 60 seconds.","Describe a problem you solved. Use the STAR method.","Why should we hire you?","What is your biggest weakness, and how do you handle it?","Where do you see yourself in 3 years?"];
+let qz=null,iq=0,tk=0;
+const NEW={
+support:{n:"Customer Support",d:"FAQ, tickets, complaints",ic:"CS",t:["#4ade80","#08140d","Arial,sans-serif","16px"],q:["Refund policy","Raise a complaint","Contact support"],
+kb:[[["refund","return","cancel"],"Refund policy: [YOUR POLICY, e.g. 7 days]. Share your order ID and I will raise a ticket."],[["price","plan","cost"],"Plans: [YOUR PLANS]. Tell me your usage and I will suggest one."],[["contact","call","human"],"Support: [YOUR EMAIL / PHONE], Mon-Sat 9 AM-6 PM."],[["login","password","otp"],"Use 'Forgot password' on the login page and check your spam folder for the reset mail."]],
+fn:q=>/complaint|problem|issue|not working|ticket/i.test(q)?"Sorry about that. Ticket created: TKT-"+(Math.random()*9e4+1e4|0)+"\nOur team will reply within 24 hours. Add your order ID to speed it up.":0},
+report:{n:"Data & Report",d:"Upload CSV, get insights",ic:"CSV",t:["#38bdf8","#06111a","ui-monospace,Menlo,monospace","6px"],q:["How to prepare my CSV","Explain average vs median"],csv:1,
+kb:[[["csv","excel","upload","report","data"],"Tap the 📎 button and upload a .csv file. I will show rows, columns and numeric summary."],[["average","median","mean"],"Mean = sum ÷ count. Median = middle value, better when outliers exist."]]},
+tutor:{n:"Study Tutor",d:"Explain, quiz, doubts",ic:"ST",t:["#fbbf24","#171106","Georgia,serif","18px"],q:["Quiz me","Explain photosynthesis","Explain Pythagoras"],
+kb:[[["photosynthesis"],"Photosynthesis: plants use sunlight + CO₂ + water to make glucose and oxygen. Occurs in chloroplasts."],[["pythagoras","triangle"],"Pythagoras: in a right triangle a² + b² = c², c is the hypotenuse. Example: 3, 4 → 5."],[["quiz","test"],"Type 'quiz' to start."]],
+fn:q=>{if(qz){const r=q.toLowerCase().includes(qz.a)?"Correct! 🎉 Type 'quiz' for another.":"Not quite. Answer: "+qz.a;qz=null;return r}if(/quiz|test/i.test(q)){qz=pick(QZ);return qz.q}return 0}},
+translator:{n:"Translator",d:"Tamil, English, Hindi",ic:"TR",t:["#22d3ee","#05151a","Arial,sans-serif","12px"],q:["translate hello to tamil","translate thank you to hindi"],
+kb:[[["translate","tamil","hindi","english"],"Format: translate <phrase> to tamil/hindi/english."]],
+fn:q=>{const m=q.toLowerCase().match(/translate\s+(.+?)\s+to\s+(tamil|hindi|english)/);if(!m)return 0;const p=m[1].trim(),l=m[2];let r;
+if(l=="english"){const k=Object.keys(TR).find(k=>TR[k].includes(p)||TR[k].includes(m[1].trim()));r=k}else if(TR[p])r=TR[p][l=="tamil"?0:1];
+if(!r)return "I know about 10 common phrases offline. Connect AGENT_API for full translation.";if(speechSynthesis){const u=new SpeechSynthesisUtterance(r);u.lang=l=="tamil"?"ta-IN":l=="hindi"?"hi-IN":"en-IN";speechSynthesis.speak(u)}return p+" → "+r}},
+task:{n:"Task & Reminder",d:"Reminders, to-do, calendar",ic:"TK",t:["#fb923c","#170d06","Arial,sans-serif","14px"],q:["remind me meeting at 5 pm","remind me call mom at 8 am","add task buy milk"],
+kb:[[["task","todo","add"],"Task noted. Say 'remind me <task> at 5 pm' to get a calendar reminder."],[["remind","reminder","alarm"],"Say: remind me <task> at 5 pm."]],
+fn:q=>{const m=q.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm|mani|மணி)/i);if(!/remind|naalaikku|meeting/i.test(q)||!m)return /task|todo|add/i.test(q)?"Task added ✔ (#"+(++tk)+"): "+q.replace(/^add task\s*/i,""):0;
+let h=+m[1],mi=+(m[2]||0),k=m[3].toLowerCase();if(k=="pm"&&h<12)h+=12;if(k=="am"&&h==12)h=0;if((k=="mani"||k=="மணி")&&h<7)h+=12;const d=new Date();d.setHours(h,mi,0,0);if(d<new Date())d.setDate(d.getDate()+1);
+const z=n=>String(n).padStart(2,"0"),s=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"T"+z(h)+z(mi)+"00",ti=q.replace(/remind me|at\s*\d.*$/gi,"").trim()||"Reminder";
+const ics="BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:"+ti+"\nDTSTART:"+s+"\nDTEND:"+s+"\nBEGIN:VALARM\nTRIGGER:-PT10M\nACTION:DISPLAY\nDESCRIPTION:"+ti+"\nEND:VALARM\nEND:VEVENT\nEND:VCALENDAR";
+return "Reminder ready for "+d.toLocaleString()+".\n"+T("data:text/calendar;charset=utf-8,"+encodeURIComponent(ics),"reminder.ics")}},
+resume:{n:"Resume & Interview",d:"Resume tips, mock interview",ic:"RI",t:["#f472b6","#180a12","Arial,sans-serif","14px"],q:["Start mock interview","Resume tips","Fresher resume format"],
+kb:[[["resume","cv"],"Resume tips: 1 page, strong summary, 3-5 measurable bullets per role (e.g. 'cut load time 40%'), skills grouped, no photos or long paragraphs."],[["fresher","format"],"Fresher format: Summary → Skills → Projects → Education → Certifications."]],
+fn:q=>{if(/interview|mock|next/i.test(q))return "Question "+(iq%IQ.length+1)+": "+IQ[iq++%IQ.length];return iq?"Good attempt. Tip: structure it as Situation, Task, Action, Result. Type 'next' for the next question.":0}},
+mailer:{n:"Email & WhatsApp",d:"Replies, formal or casual",ic:"✉",t:["#60a5fa","#070f1c","Arial,sans-serif","20px"],q:["WhatsApp leave message","Formal complaint email","Follow-up reply"],
+kb:[[["whatsapp","casual"],"Hi [Name], small request – could we move our meeting to [time]? Thanks a lot! 🙏"],[["leave","holiday"],"Dear [Manager],\nI request leave on [date] due to [reason]. I will finish pending work before. Thank you."],[["complaint","formal"],"Subject: Complaint regarding [issue]\n\nDear [Team],\nI am writing about [issue] on [date]. Please resolve it by [date].\nRegards,\n[Name]"],[["follow","reply"],"Hi [Name], following up on my earlier message about [topic]. Could you share an update by [date]? Thanks!"]]},
+health:{n:"Health & Fitness",d:"General wellness guidance",ic:"HF",t:["#34d399","#06150f","Arial,sans-serif","18px"],q:["Beginner workout plan","Healthy breakfast ideas","Sleep tips"],
+kb:[[["workout","exercise","gym"],"Beginner plan (3 days/week): 10 min warm-up, squats, push-ups, rows, plank 3×10, then stretch. Rest between days."],[["diet","breakfast","food"],"Balanced breakfast: protein (eggs/dal/sprouts) + fibre (fruit/oats/ragi) + water. Limit sugary drinks."],[["sleep"],"Sleep 7-8 h, fixed wake time, no screens 30 min before bed, keep the room dark and cool."]],
+fb:"General wellness info only, not medical advice. For symptoms or conditions please see a doctor."},
+voice:{n:"Voice Companion",d:"Talk freely, hands-free",ic:"VC",t:["#c084fc","#12081c","Arial,sans-serif","26px"],q:["Hi","Tell me a joke","Motivate me"],voice:1,
+kb:[[["hi","hello","vanakkam"],"Vanakkam! Eppadi irukkeenga? Naan ungaloda pesa ready."],[["joke"],"Teacher: 'Nee ethukku late?' Student: 'Sir, board la 'School Ahead, Go Slow' nu irundhuchu!'"],[["motivate","sad","tired"],"Oru naal ungalukku podhum – chinna step eduthaale podhum. Naan irukken, ungalukku mudiyum."]],fb:"Naan ketkuren. Innum konjam sollunga."},
+image:{n:"Image Studio",d:"Posters & art from text",ic:"IM",t:["#f87171","#190a0a","Arial,sans-serif","16px"],q:["neon city at night","tamil festival poster","minimal logo vrpaidata"],
+kb:[[["image","poster","logo","draw","picture"],"Describe what you want, e.g. 'neon city at night'."]],
+fn:async q=>{if(window.IMAGE_API){const u=await window.IMAGE_API(q);return "Here you go:\n"+T(u,"image.png",1)}return "Browser poster preview (connect window.IMAGE_API for real AI images):\n"+T(poster(q),"poster.png",1)}}};
+Object.assign(A,NEW);
+const K=Object.keys(A);let cur="analyst",hist={},voice=0,busy=0;
+const used=k=>{try{return +localStorage["u_"+k]||0}catch(e){return hist[k+"u"]|0}},setU=(k,v)=>{try{localStorage["u_"+k]=v}catch(e){hist[k+"u"]=v}};
+const fmt0=t=>E(t).replace(/```(\w*)\n?([\s\S]*?)```/g,"<pre>$2</pre>").replace(/\n/g,"<br>").replace(/<pre>([\s\S]*?)<\/pre>/g,(m,c)=>"<pre>"+c.replace(/<br>/g,"\n")+"</pre>");
+function tiles(){$("#tiles").innerHTML=K.map(k=>`<button class="tile" data-k="${k}"><span class="ico">${A[k].ic}</span>${A[k].n}</button>`).join("");
+$("#rows").innerHTML=`<div class="row" style="cursor:default"><span class="ico">${LIM}</span><span>Limited service<small>${LIM} messages per agent</small></span></div>`;}
+const fmt=t=>fmt0(t).replace(/\{\{f:(\d+)\}\}/g,(m,i)=>{const f=F[i];return (f.img?`<img src="${f.u}" alt="" style="width:100%;max-width:300px;border-radius:12px;display:block;margin:8px 0">`:"")+`<a download="${f.n}" href="${f.u}" style="color:var(--ac)">Download ${f.n}</a>`});
+const sheet=o=>B.classList.toggle("so",o);
+function open(k,pre){cur=k;const a=A[k];$("#chat").dataset.th=k;const ch=$("#chat");["--ac","--bg","--ff","--r"].forEach((v,i)=>a.t?ch.style.setProperty(v,a.t[i]):ch.style.removeProperty(v));voice=a.voice?1:0;$("[data-a=voice]").textContent="Voice reply: "+(voice?"on":"off");$("#chat").classList.add("open");sheet(0);$("#cic").textContent=a.ic;$("#cn").textContent=a.n;$("#cs").textContent="● trained agent · online";
+$("#chips").innerHTML=a.q.map(q=>`<button>${q}</button>`).join("");const m=$("#msgs");m.innerHTML="";
+(hist[k]=hist[k]||[]).forEach(x=>add(x.r,x.t,1));if(!hist[k].length)bot(`Hi, I am ${a.n}. ${a.d}. Type a question or /help. You have ${LIM-used(k)} messages left.`,0);meter();if(pre)send(pre);}
+function meter(){$("#mt").style.width=used(cur)/LIM*100+"%"}
+function add(r,t,silent){const d=document.createElement("div");d.className="m "+r;d.innerHTML=fmt(t);if(r=="b"&&!silent&&0)0;
+if(r=="b"){const x=document.createElement("div");x.className="act";x.innerHTML='<button data-c>Copy</button><button data-r>Regenerate</button>';d.appendChild(x);d._t=t;}
+$("#msgs").appendChild(d);$("#msgs").scrollTop=1e9;return d}
+async function bot(t,save=1){const d=add("b","");const c=d.querySelector(".act");const w=t.split(/(\s+)/);let s="";if(save)(hist[cur]=hist[cur]||[]).push({r:"b",t});
+for(let i=0;i<w.length;i+=3){s+=w.slice(i,i+3).join("");d.innerHTML=fmt(s);$("#msgs").scrollTop=1e9;await new Promise(r=>setTimeout(r,28));}
+d.innerHTML=fmt(t);d.appendChild(c);d._t=t;if(voice&&speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(t.replace(/```[\s\S]*?```/g,"")));}
+async function answer(k,q){const f=A[k].fn;if(f){const x=await f(q);if(x)return x}const l=q.toLowerCase();let best=null,sc=0;A[k].kb.forEach(([ks,a])=>{const n=ks.filter(w=>l.includes(w)).length;if(n>sc){sc=n;best=a}});
+return best||A[k].fb||`I focus on: ${A[k].d}. Try: "${A[k].q[0]}".`}
+async function send(t){t=(t||$("#ci").value).trim();if(!t||busy)return;$("#ci").value="";
+if(t[0]=="/"){const c=t.slice(1).toLowerCase();if(c=="help")return bot("Commands: /help /reset /export /agents\nQuick prompts are shown above the input.",0);if(c=="reset")return menu("clear");if(c=="export")return menu("export");if(c=="agents")return menu("agents");}
+if(used(cur)>=LIM){add("b","");$("#msgs").lastChild.innerHTML='<div class="lock">Limit reached for this agent. Upgrade for more messages.</div>';return}
+add("u",t);(hist[cur]=hist[cur]||[]).push({r:"u",t});setU(cur,used(cur)+1);meter();busy=1;
+const tp=add("b",'<span class="dots"><i></i><i></i><i></i></span>');tp.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
+let r;try{r=window.AGENT_API?await window.AGENT_API(cur,t,hist[cur]):await answer(cur,t)}catch(e){r="Connection problem. Please retry."}
+await new Promise(r=>setTimeout(r,500));tp.remove();await bot(r);busy=0;}
+function menu(a){$("#cmenu").classList.remove("open");if(a=="clear"){hist[cur]=[];open(cur)}
+if(a=="export"){const b=new Blob([(hist[cur]||[]).map(x=>(x.r=="u"?"You: ":A[cur].n+": ")+x.t).join("\n\n")],{type:"text/plain"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download=cur+"-chat.txt";l.click()}
+if(a=="voice"){voice=!voice;$('[data-a=voice]').textContent="Voice reply: "+(voice?"on":"off")}
+if(a=="agents"){$("#chat").classList.remove("open");sheet(1)}}
+function route(t){const l=t.toLowerCase();let b="analyst",s=0;K.forEach(k=>A[k].kb.forEach(([ks])=>{const n=ks.filter(w=>l.includes(w)).length;if(n>s){s=n;b=k}}));return b}
+function mic(btn,inp,cb){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return;btn.onclick=()=>{const r=new R();r.lang="ta-IN";btn.classList.add("on");
+r.onresult=e=>{inp.value=e.results[0][0].transcript;cb&&cb()};r.onend=()=>btn.classList.remove("on");r.start()}}
+tiles();
+let fromDock=0;
+$("#cat").onclick=()=>{fromDock=0;$("#cfile").click()};$("#dat").onclick=()=>{fromDock=1;$("#cfile").click()};
+$("#cfile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+const csv=/\.csv$/i.test(f.name),img=/^image\//.test(f.type),txt=/\.txt$/i.test(f.name);
+if(fromDock)open(csv||txt?"report":"tutor");
+if(used(cur)>=LIM){add("b","").innerHTML='<div class="lock">Limit reached for this agent. Upgrade for more messages.</div>';return}
+const u=add("u","📎 "+f.name+" ("+Math.max(1,Math.round(f.size/1024))+" KB)");
+if(img){const i=document.createElement("img");i.src=URL.createObjectURL(f);i.alt="";i.style.cssText="width:100%;max-width:220px;border-radius:10px;display:block;margin-top:8px";u.appendChild(i)}
+setU(cur,used(cur)+1);meter();
+if(window.AGENT_API){window.AGENT_API(cur,"[file] "+f.name,hist[cur],f).then(r=>bot(String(r)),()=>bot("Connection problem. Please retry."));return}
+if(!csv&&!txt)return bot(img?"Image received. Reading images needs a vision model: connect window.AGENT_API (it gets the file as the 4th argument).":"File received: "+f.name+". Reading this type needs a backend: connect window.AGENT_API.");
+const r=new FileReader();r.onload=()=>{const T=r.result.trim();if(txt)return bot(`Text file: ${T.split(/\n/).length} lines, ${T.split(/\s+/).length} words.\nStart: ${T.slice(0,200)}…`);
+const L=T.split(/\r?\n/).map(l=>l.split(",")),H=L[0],R=L.slice(1);let o=`File: ${f.name}\nRows: ${R.length}, Columns: ${H.length}\nColumns: ${H.join(", ")}\n`;
+H.forEach((h,i)=>{const v=R.map(x=>parseFloat(x[i])).filter(n=>!isNaN(n));if(v.length>R.length*.6){const s=v.reduce((a,b)=>a+b,0);o+=`\n${h}: sum ${+s.toFixed(2)}, avg ${+(s/v.length).toFixed(2)}, min ${Math.min(...v)}, max ${Math.max(...v)}`}});bot(o)};r.readAsText(f)};
+$("#disc").onclick=e=>{e.preventDefault();B.classList.add("dk");sheet(1)};
+$("#dp").onclick=()=>sheet(!B.classList.contains("so"));$("#sx").onclick=$("#dim").onclick=()=>sheet(0);
+const dsend=()=>{const t=$("#di").value.trim();if(!t)return;$("#di").value="";open(route(t),t)};
+$("#dg").onclick=dsend;$("#di").onkeydown=e=>{if(e.key=="Enter")dsend()};
+document.addEventListener("click",e=>{const k=e.target.closest("[data-k]");if(k)open(k.dataset.k);
+const c=e.target.closest(".chips button");if(c)send(c.textContent);
+if(e.target.closest("[data-c]")){const m=e.target.closest(".m");navigator.clipboard&&navigator.clipboard.writeText(m._t||m.textContent)}
+if(e.target.closest("[data-r]")){const u=[...(hist[cur]||[])].reverse().find(x=>x.r=="u");u&&send(u.t)}
+const a=e.target.closest("#cmenu [data-a]");if(a)menu(a.dataset.a);else if(!e.target.closest("#cm"))$("#cmenu").classList.remove("open")});
+$("#cb").onclick=()=>$("#chat").classList.remove("open");$("#cm").onclick=()=>$("#cmenu").classList.toggle("open");
+$("#cgo").onclick=()=>send();$("#ci").onkeydown=e=>{if(e.key=="Enter")send()};
 
 })();
 </script>
